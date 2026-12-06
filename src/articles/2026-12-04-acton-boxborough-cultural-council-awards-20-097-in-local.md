@@ -2,7 +2,7 @@
 title: Acton-Boxborough Cultural Council Awards $20,097 in Local Project Grants
 section: news
 date: 2026-12-04
-byline: By Lucy Men
+byline: By Lucy Meng
 image: /media/acton-boxborough-cultural-council-awards-20-097-in-local.jpg
 image_fit: full
 image_focus: center

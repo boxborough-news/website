@@ -21,4 +21,4 @@ For Isabel Bernardo, a senior at ABRHS and also from Boxborough, Cabaret Night r
 
 For performers, managing the pressure of the stage became another part of the unique experience. As senior Sam Russell puts it, "nerves become a tool, not a fear." Whether through a carefully choreographed dance, a solo vocal performance, or an energetic band number, Cabaret Night offered an opportunity for students to share something vulnerable and honest of themselves with their community in a lighthearted manner.
 
-Missed Cabaret Night and looking for more performing arts at ABRHS? Proscenium Circus will be performing the musical “Mamma Mia!” on December 10-12. More information at[https://](https://www.abdrama.org/mammamia)[www.abdrama.org/mammamia](http://www.abdrama.org/mammamia).
+Missed Cabaret Night and looking for more performing arts at ABRHS? Proscenium Circus will be performing the musical “Mamma Mia!” on December 10-12. More information at [https://](https://www.abdrama.org/mammamia)[www.abdrama.org/mammamia](http://www.abdrama.org/mammamia).

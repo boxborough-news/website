@@ -3,7 +3,7 @@ title: >-
   Big Yellow Taxi Returns to Sanctuary in Maynard for a Holiday-Week Celebration
   of Joni Mitchell
 type: event
-date: 2026-12-06
+date: 2026-12-04
 start_date: 2026-12-27
 time: doors open at 7 p.m., show starts at 8 p.m.
 location: Sanctuary Cultural Arts Center, 82 Main St, Maynard, MA

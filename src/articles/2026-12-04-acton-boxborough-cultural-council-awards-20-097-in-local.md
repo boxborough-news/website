@@ -1,18 +1,13 @@
 ---
-title: "Acton-Boxborough Cultural Council Awards $20,097 in Local Project Grants"
+title: Acton-Boxborough Cultural Council Awards $20,097 in Local Project Grants
+section: news
 date: 2026-12-04
-section: "news"
-byline: "By Lucy Meng"
-summary: ""
-image: "/media/acton-boxborough-cultural-council-awards-20-097-in-local.jpg"
-image_alt: ""
-image_caption: ""
-image_fit: "full"
-image_credit: ""
+byline: By Lucy Men
+image: /media/acton-boxborough-cultural-council-awards-20-097-in-local.jpg
+image_fit: full
+image_focus: center
 top_story: false
 draft: false
-import_source: "doc:17GiYK3Omhsj2JzurZ4mSIdImH2G_votI9zYOriocCuY"
-import_hash: "f35ccf62c681a65c"
 ---
 On Tuesday, November 17, the Acton-Boxborough Cultural Council (ABCC) voted to award $20,097 in grants to 28 community projects for fiscal year 2027, supporting a diverse range of artistic, educational, and cultural programming across the two towns.
 

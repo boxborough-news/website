@@ -2,7 +2,7 @@
 title: Boxborough Students Perform in ABRHS Cabaret Night
 section: features
 date: 2026-12-04
-byline: Nate Kim
+byline: By Nate Kim
 image: /media/cabaret.png
 image_fit: photo
 image_focus: center

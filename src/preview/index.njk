@@ -19,6 +19,35 @@ eleventyExcludeFromCollections: true
     <p>Printable flyer: <a href="/print/this-week/">this week's one-page summary</a> to post on bulletin boards (<a href="/print/this-week.pdf">PDF</a>, updated every morning).</p>
   </div>
 
+  <p class="site-updated"><strong>Website last updated: {{ previewChecks.updated }}</strong><br>After you save in Pages CMS, this time should change within about 10 minutes (reload this page to check). If it hasn't changed after 15 minutes, the website may be stuck: please tell Alex.</p>
+
+  {#- Things editors should look at: a top story with no real photo, links to old-site stories
+      whose new address isn't known, and titles that repeat an earlier item's. -#}
+  {%- set leads = [] %}
+  {%- for hs in [collections.homeStories, collections.previewHomeStories] %}
+    {%- set lead = hs.lead %}
+    {%- if lead and not (lead.data.image and lead.data.image_fit != "full") %}
+      {%- set seen = false %}{% for l in leads %}{% if l.title == lead.data.title %}{% set seen = true %}{% endif %}{% endfor %}
+      {%- if not seen %}{% set leads = (leads.push({ title: lead.data.title, url: lead.url, issue: hs.issue, flyer: lead.data.image }), leads) %}{% endif %}
+    {%- endif %}
+  {%- endfor %}
+  {%- if leads.length or previewChecks.oldLinks.length or previewChecks.clashes.length %}
+  <section class="import-report preview-checks" aria-labelledby="checks-head">
+    <h2 class="label" id="checks-head">Please check</h2>
+    {%- for l in leads %}
+    <p><strong>Top story without a photo:</strong> <a href="{{ l.url }}">{{ l.title | smart }}</a> ({{ l.issue | date("short") }} issue). {% if l.flyer %}Its only picture is a flyer, chart or logo, which isn't shown on the home page.{% else %}It has no picture.{% endif %} The top story should have a real photo: add one as its Main photo in Pages CMS (with "How to show the main image" set to Photo), or tick Top story on a different story that has one.</p>
+    {%- endfor %}
+    {%- if previewChecks.oldLinks.length %}
+    <p><strong>Links to the old website that can't be updated automatically.</strong> These link to a story on the old site that the new site doesn't know. Open the story on the new site, copy its address from the browser, and use it for the link in Pages CMS.</p>
+    <ul>{% for o in previewChecks.oldLinks %}<li><a href="{{ o.url }}">{{ o.title | smart }}</a>: {% for l in o.links %}<span class="small">{{ l }}</span>{% if not loop.last %}, {% endif %}{% endfor %}</li>{% endfor %}</ul>
+    {%- endif %}
+    {%- if previewChecks.clashes.length %}
+    <p><strong>Same title as an earlier item.</strong> These have the same title as something already on the site, so their web address has a number added at the end. Nothing is broken, but a slightly different title (for example, with the month) makes them easier to tell apart.</p>
+    <ul>{% for c in previewChecks.clashes %}<li><a href="{{ c.url }}">{{ c.title | smart }}</a> <span class="small">({{ c.address }})</span></li>{% endfor %}</ul>
+    {%- endif %}
+  </section>
+  {%- endif %}
+
   {%- if importReport and importReport.ran_at %}
   {%- set ir = importReport %}
   <section class="import-report" aria-labelledby="import-head">

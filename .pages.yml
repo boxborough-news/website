@@ -99,7 +99,7 @@ content:
       - name: top_story
         label: Top story
         type: boolean
-        description: "Tick one story each week. It becomes the large lead story at the top of the home page and leads the email."
+        description: "Tick one story each week. It becomes the large lead story at the top of the home page and leads the email. Pick a story with a real photo (not a flyer, chart or logo)."
       - name: draft
         label: Draft (hide from website)
         type: boolean
@@ -199,7 +199,7 @@ content:
       - name: top_story
         label: Top story
         type: boolean
-        description: "Tick one story each week. It becomes the large lead story at the top of the home page and leads the email."
+        description: "Tick one story each week. It becomes the large lead story at the top of the home page and leads the email. Pick a story with a real photo (not a flyer, chart or logo)."
       - name: draft
         label: Draft (hide from website)
         type: boolean

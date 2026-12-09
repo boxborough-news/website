@@ -615,6 +615,10 @@ main.wrap { padding-top: 28px; padding-bottom: 64px; min-height: 60vh; }
 .import-report .label { margin-top: 14px; }
 .import-report ul { margin: 0 0 12px; padding-left: 22px; }
 .import-report li { margin: 4px 0; }
+.site-updated { font-family: var(--sans); font-size: 16px; background: #eef3f9; border-left: 4px solid var(--navy); padding: 10px 14px; margin: 8px 0 22px; }
+.preview-checks { border-left: 4px solid var(--red); }
+.preview-checks .small { word-break: break-all; }
+.preview-warning { color: var(--red-dark); }
 .preview-banner-home { max-width: 1180px; margin: 14px auto 18px; }
 
 /* ---------- Flyers, charts and logos ("Flyer, chart or logo" in Pages CMS) ----------

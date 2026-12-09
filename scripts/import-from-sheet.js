@@ -218,7 +218,8 @@ const isByline = (b) => b && !b.includes("\n") && BYLINE.test(plain(b)) && plain
 const isBoldLine = (b) => b && !b.includes("\n") && (/^#{1,3}\s+\S/.test(b) || /^(\*\*|__)(?:(?!\1).)+\1$/.test(b));
 // Some writers end paragraphs with a line break (Shift+Return) instead of a new paragraph, so a
 // whole story arrives as one paragraph with line breaks in it. A line break after a full sentence
-// (or after a long line) becomes a paragraph break; short lines without a full stop, such as an
+// (or after a long line) becomes a paragraph break; a line break in mid-sentence (the next line
+// starts with a small letter) becomes a space; short lines without a full stop, such as an
 // address or a sign-off, keep their line breaks. Tables, lists and quotes are left alone.
 function paragraphsFromLineBreaks(markdown) {
   return String(markdown || "").split(/\n{2,}/).map((block) => {
@@ -228,8 +229,12 @@ function paragraphsFromLineBreaks(markdown) {
     for (let i = 1; i < lines.length; i += 2) {
       const prev = out.slice(out.lastIndexOf("\n") + 1).replace(/[\s\\]+$/, "");
       const next = (lines[i + 1] || "").replace(/^[ \t]+/, "");
-      const endsParagraph = /[.!?:]["”’)\]*_]*$/.test(prev) || prev.length >= 120;
-      out = out.replace(/[ \t]+$/, "") + (endsParagraph ? "\n\n" : "  \n") + next;
+      const fullStop = /[.!?:]["”’)\]*_]*$/.test(prev);
+      // A break in the middle of a sentence (the next line starts with a small letter, as in
+      // "interviews with" / "the three finalists") was never meant: it becomes a space.
+      const midSentence = !fullStop && /[\p{L}\d,;)”’"'*_-]$/u.test(prev) && /^\p{Ll}/u.test(next);
+      const endsParagraph = !midSentence && (fullStop || prev.length >= 120);
+      out = out.replace(/[ \t]+$/, "") + (endsParagraph ? "\n\n" : midSentence ? " " : "  \n") + next;
     }
     return out;
   }).join("\n\n");

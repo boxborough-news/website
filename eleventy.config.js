@@ -4,6 +4,7 @@ import { HtmlBasePlugin } from "@11ty/eleventy";
 import { eleventyImageTransformPlugin } from "@11ty/eleventy-img";
 import rssPlugin from "@11ty/eleventy-plugin-rss";
 import { imageOptions } from "./lib/share-image.js";
+import { newHomeFor as oldSiteHome } from "./lib/old-links.js";
 import {
   md, todayET, ymd, addDays, formatDate, formatRange, isPublished, teaser, stripHtml, smartQuotes, words, sentences,
   preview, weekStart, issueFriday, parseTimeRange, icsCalendar, googleCalendarUrl, weekdayList, nextOnDays, daysLabel, continued,
@@ -57,19 +58,11 @@ export default function (eleventyConfig) {
   // site). Links within this site, including boxboroughnews.org addresses, stay in the same tab.
   const ownHosts = new Set([new URL(siteUrl).host, "boxboroughnews.org", "www.boxboroughnews.org"]);
   // Links to a story on the old Google Sites site (boxboroughnews.org/…#h.code) are pointed
-  // straight at that story on this site, using the list of old codes made by the import. Other
-  // old-site addresses with a known new home (src/_data/redirects.json) are pointed there too.
-  const oldCodes = JSON.parse(fs.readFileSync("src/_data/oldLinks.json", "utf8"));
-  const oldPages = new Map(JSON.parse(fs.readFileSync("src/_data/redirects.json", "utf8")).map((r) => [r.from, r.to]));
+  // straight at that story on this site (lib/old-links.js).
   const prefix = (pathPrefix || "/").replace(/\/$/, "");
   const newHomeFor = (href) => {
-    let u;
-    try { u = new URL(href); } catch { return null; }
-    if (!/^(www\.)?boxboroughnews\.org$/i.test(u.host)) return null;
-    const code = decodeURIComponent(u.hash.slice(1)).toLowerCase();
-    if (oldCodes[code]) return prefix + oldCodes[code];
-    const page = u.pathname.replace(/\/?$/, "/").toLowerCase();
-    return !u.hash && oldPages.has(page) ? prefix + oldPages.get(page) : null;
+    const to = oldSiteHome(href);
+    return to ? prefix + to : null;
   };
   eleventyConfig.addTransform("external-links-new-tab", function (content) {
     if (!(this.page.outputPath || "").endsWith(".html")) return content;
@@ -469,9 +462,9 @@ export default function (eleventyConfig) {
       const url = siteUrl + i.url.replace(pathPrefix, "/");
       const where = (loc, town) => [loc, town && !/online/i.test(town) ? town : ""].filter(Boolean).join(", ");
       if (Array.isArray(d.sessions) && d.sessions.length) {
-        return d.sessions.map((s, n) => ({ uid: `${i.page.fileSlug}-${n + 1}@boxboroughnews.org`, title: s.title || d.title, start: s.date, time: s.time, location: where(s.location || d.location, s.town || d.town), url, description: d.title }));
+        return d.sessions.map((s, n) => ({ uid: `${d.addressSlug || i.page.fileSlug}-${n + 1}@boxboroughnews.org`, title: s.title || d.title, start: s.date, time: s.time, location: where(s.location || d.location, s.town || d.town), url, description: d.title }));
       }
-      return [{ uid: `${i.page.fileSlug}@boxboroughnews.org`, title: d.title, start: d.start_date, end: d.end_date, time: d.time, weekdays: d.weekdays, location: where(d.location, d.town), url, description: d.organizer ? "Organized by " + d.organizer : "" }];
+      return [{ uid: `${d.addressSlug || i.page.fileSlug}@boxboroughnews.org`, title: d.title, start: d.start_date, end: d.end_date, time: d.time, weekdays: d.weekdays, location: where(d.location, d.town), url, description: d.organizer ? "Organized by " + d.organizer : "" }];
     }))
   );
   eleventyConfig.addFilter("mapsUrl", (place) => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(place));

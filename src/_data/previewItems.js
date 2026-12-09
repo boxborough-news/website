@@ -6,6 +6,7 @@ import path from "node:path";
 import matter from "gray-matter";
 import { isPublished, ymd, teaser, openingText, wordCount, issueFriday, cleanTitle } from "../../lib/content.js";
 import { shareImage } from "../../lib/share-image.js";
+import { addressSlug } from "../../lib/addresses.js";
 
 function mdFiles(dir) {
   if (!fs.existsSync(dir)) return [];
@@ -34,8 +35,9 @@ export default async function () {
     if (typeof data.title === "string") data.title = cleanTitle(data.title);
     if (data.end_date && !(ymd(data.end_date) > ymd(data.start_date))) data.end_date = "";
     if (isPublished(data) || !data.title) continue;
-    // Like Eleventy's page.fileSlug: a leading "2026-10-23-" date is not part of the address.
-    const slug = path.basename(file, ".md").replace(/^\d{4}-\d{2}-\d{2}-/, "");
+    // Same address as the live page: the file name without its leading date, plus "-2"... when
+    // the title repeats another item's (lib/addresses.js).
+    const slug = addressSlug(file);
     const date = ymd(data.date);
     const kind = isAnn ? (data.type === "notice" ? "notice" : data.type === "event" || ymd(data.start_date) ? "event" : "notice") : "";
     const where = isAnn ? `announcements/${slug}` : `${date.slice(0, 4) || "undated"}/${date.slice(5, 7) || "00"}/${slug}`;

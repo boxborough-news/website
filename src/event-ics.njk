@@ -3,7 +3,7 @@ pagination:
   data: collections.allEvents
   size: 1
   alias: ev
-permalink: "/announcements/{{ ev.page.fileSlug }}/event.ics"
+permalink: "/announcements/{{ ev.data.addressSlug or ev.page.fileSlug }}/event.ics"
 eleventyExcludeFromCollections: true
 ---
 {{ [ev] | icsFile(ev.data.title) | safe }}

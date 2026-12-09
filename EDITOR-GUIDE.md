@@ -9,7 +9,7 @@ This guide covers everything an editor needs to publish Boxborough News. You don
 | When | What to do |
 |---|---|
 | Monday to Thursday | Add articles as they're ready, with **Friday's date** as the publication date so they appear together at 6 a.m. Friday. Add events and notices as they arrive. You can keep working late Thursday night: nothing dated Friday goes live before 6 a.m. |
-| Thursday | When the week's stories are approved on the tracker sheet, click **Import stories from the tracker sheet** in Pages CMS (see below), then check them on the **Preview** page. Tick one **Top story** for the week. Optional: write the **Editors' note** for the email (see *The Friday email*), and add a **Town meetings note** if a meeting next week deserves a heads-up. |
+| Thursday | When the week's stories are approved on the tracker sheet, click **Import stories from the tracker sheet** in Pages CMS (see below), then check them on the **Preview** page. Tick one **Top story** for the week: a story with a real photo, not a flyer, chart or logo. Optional: write the **Editors' note** for the email (see *The Friday email*), and add a **Town meetings note** if a meeting next week deserves a heads-up. |
 | **Friday morning** | Shortly after 6 a.m., the articles go live and an email draft appears in **Kit**. Review it and click **Send**. Optional: print this week's one-page flyer for bulletin boards (see *The printed weekly flyer*). |
 
 ---
@@ -31,7 +31,7 @@ Instead of typing each article into Pages CMS, you can bring the week's News and
 1. On the tracker sheet's articles tab, make sure each story's row has its **Content type** (News or Feature), its **Publication date(s)** (the Friday), a link in **Link to document**, any photos in **Link to photo, if applicable**, and initials in **Abby/ Cassie review**. Only rows with the review filled in are imported. Optional: "Yes" in **Top story?**, and "Yes" in **Flyer, chart, or logo? (no trimming of photo)** for a picture that must be shown whole. A story marked as a flyer, chart or logo shows **no picture on the home page** (only on its own page), since graphics with text look busy there; the home page lists stories with photos first and text-only stories together after them.
 2. In Pages CMS, click **Import stories from the tracker sheet** (under Actions) and confirm.
 3. About five minutes later (up to ten when there are many new photos), check that all the stories came in. One way is to reload the Pages CMS window and look at **Articles**: the new stories are listed there, and you can open them to look them over. Or just open the **Preview** page. A box at the top lists what was imported and anything that needs attention, such as a Doc that isn't shared. (If a page still looks unchanged, reload it: your browser can keep showing its saved copy of a page for up to 10 minutes.)
-4. Look over each imported story: the **headline**, the **byline** (if the story has one), that the headline isn't repeated at the top of the story text, the paragraph breaks, and the photos. (If a writer ended paragraphs with Shift+Return instead of a new paragraph, the import turns those line breaks back into paragraphs; short lines such as an address keep their line breaks.)
+4. Look over each imported story: the **headline**, the **byline** (if the story has one), that the headline isn't repeated at the top of the story text, the paragraph breaks, and the photos. (If a writer ended paragraphs with Shift+Return instead of a new paragraph, the import turns those line breaks back into paragraphs; a line break in the middle of a sentence becomes an ordinary space; short lines such as an address keep their line breaks.)
 5. Fix anything either in the Doc (then click **Import** again) or directly in Pages CMS. Once an item has been edited in Pages CMS, later imports leave it alone, so your changes are never overwritten. If a story is already on the site because someone typed it into Pages CMS by hand (same headline, or the same opening, even with a different date), the import doesn't add a second copy; the Preview page lists it as "already on the site".
 
 How a story is read: the headline is the Doc's bold first line (or, failing that, the Doc's name); a line starting "By …" just below it becomes the byline; the photo labeled "top photo" (or the first photo) is the main photo. So the surest way to set up a Doc is: headline in bold on the first line, then "By Jane Smith" on the next line (if there's a byline), then the story. Bylines written any other way (at the end of the story, for example) aren't picked up; type them into **Byline** in Pages CMS instead. The headline is typed into **Headline** as plain words, without the ** marks you may see in the text.
@@ -79,6 +79,11 @@ Events and notices are still entered in Pages CMS as before. Imported stories ar
 ### Previewing before it goes live
 Articles, events and notices that are scheduled or saved as drafts don't appear on the website, but you can see exactly how they'll look on the **Preview** page: **boxboroughnews.org/preview/** (until the boxboroughnews.org address moves to the new website, **boxborough-news.github.io/website/preview/**). It lists everything that isn't live yet, with a link to each item's preview. It also has a preview of the **home page** as it will look at 6 a.m. on the coming Friday (the Top story, the photos and their trimming, and the order of the stories), and of the coming Friday's email. It updates about two minutes after you click **Save**. The page isn't linked from the website and is hidden from search engines, so readers won't come across it.
 
+At the top of the Preview page, **Website last updated** shows when the website was last rebuilt. After you save something in Pages CMS, that time should change within about 10 minutes (reload the page to check). If it hasn't changed after 15 minutes, the website is stuck and isn't taking in changes: tell Alex. Below it, a **Please check** box appears when something needs a look:
+- **Top story without a photo:** the story ticked as Top story has no real photo (only a flyer, chart or logo, or no picture), so the home page shows its headline without a picture. Add a photo to it, or tick Top story on a different story that has one.
+- **Links to the old website that can't be updated automatically:** links to a story on the old site that the new site doesn't recognize. Open the story on the new site, copy its address from the browser, and use it for the link in Pages CMS.
+- **Same title as an earlier item:** two items with exactly the same title (for example, a monthly "Boxborough Museum Open"). The newer one gets a number at the end of its web address, so nothing breaks, but a slightly different title makes them easier to tell apart.
+
 ### Photos
 - JPG or PNG photos straight from a phone or camera are fine. The website automatically makes small, fast-loading copies.
 - Any size is fine. A minute or two after you save, the website automatically shrinks large photos so they don't fill up the site's free storage.
@@ -111,7 +116,7 @@ Use **Events & Notices** in the left menu for everything submitted by community 
 
 | Field | What to put |
 |---|---|
-| **Title** | The name of the event or announcement. Leave the date out of the title; it's shown separately. Prefer a plain description ("Annual Flu Clinic at Blanchard School") to a generic one ("Message from the Well-Being Committee"). |
+| **Title** | The name of the event or announcement. Leave the date out of the title; it's shown separately. A title that repeats an earlier one is fine (its web address gets a number added), but a small difference, such as "Boxborough Museum Open for the Holidays", makes them easier to tell apart. Prefer a plain description ("Annual Flu Clinic at Blanchard School") to a generic one ("Message from the Well-Being Committee"). |
 | **Kind** | Event or Community notice. |
 | **Date posted** | The Friday of the issue it belongs to. |
 | **Submitted by** | The organization, e.g. *Sargent Memorial Library*. Shown as "Submitted by …". |
@@ -188,7 +193,7 @@ The QR code and printed address point to **boxboroughnews.org**, so **don't post
 
 | Problem | What to check |
 |---|---|
-| I saved, but my article isn't on the site | Wait two or three minutes, then refresh the page. Check that **Draft** is unticked and the **Publication date** isn't in the future. Anything dated today appears from 6 a.m. Until then, it's on the **Preview** page. |
+| I saved, but my article isn't on the site | Wait two or three minutes, then refresh the page. Check that **Draft** is unticked and the **Publication date** isn't in the future. Anything dated today appears from 6 a.m. Until then, it's on the **Preview** page. If nothing you save shows up after 15 minutes, look at **Website last updated** at the top of the Preview page: if that time hasn't moved, the website is stuck; tell Alex. |
 | The home page still shows last week's town meetings note | Check **Hide automatically after** in **Town meetings note**, or untick **Show a note**. |
 | An event is missing from the Events page | Check that **Kind** is *Event*, the **Event: date** is filled in, and its last day hasn't passed. |
 | There's no email draft in Kit on Friday | If nothing was published that week, no draft is made. Otherwise click **Create this week's email draft now**, or ask the site administrator. |

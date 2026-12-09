@@ -10,5 +10,8 @@ eleventyExcludeFromCollections: true
 {%- set hs = collections.previewHomeStories %}
 <p class="preview-banner preview-banner-home">
   <strong>Preview of the home page</strong> as it will look on {{ hs.issue | date("weekday") }}, at 6 a.m., including the stories scheduled for that day. Drafts aren't shown. <a href="/preview/">All previews</a>
+  {%- if hs.lead and not (hs.lead.data.image and hs.lead.data.image_fit != "full") %}
+  <br><strong class="preview-warning">The top story has no photo.</strong> The top story should have a real photo, not a flyer, chart or logo: add one to it in Pages CMS, or tick Top story on a different story that has one.
+  {%- endif %}
 </p>
 {% include "partials/home-body.njk" %}

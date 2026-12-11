@@ -1,18 +1,14 @@
 ---
-title: "Community Preservation Committee Holds Public Hearing and Approves Three Ongoing Projects for Funding"
+title: >-
+  Community Preservation Committee Holds Public Hearing and Approves Three
+  Ongoing Projects for Funding
+section: news
 date: 2026-12-11
-section: "news"
-byline: ""
-summary: ""
-image: ""
-image_alt: ""
-image_caption: ""
-image_fit: "photo"
-image_credit: ""
+image: /media/some standards and logos/townhall2.jpg
+image_fit: photo
+image_focus: center
 top_story: false
 draft: false
-import_source: "doc:18gy9XkaMwAEXr41mZcdxPk_1ueugHpEmpW_F9FXnRf4"
-import_hash: "7bdbb79747865aa4"
 ---
 On Thursday December 3, the Boxborough Community Preservation Committee (CPC) held its public hearing on the three remaining project requests for fiscal year 2028 Community Preservation Act (CPA) funds.
 

@@ -1,5 +1,5 @@
 ---
-title: 25th Annual Martin Luther King, Jr. Breakfas
+title: 25th Annual Martin Luther King, Jr. Breakfast
 type: event
 date: 2026-12-14
 start_date: 2027-01-18

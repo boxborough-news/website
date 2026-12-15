@@ -1,0 +1,32 @@
+---
+layout: layouts/base.njk
+permalink: /preview/notices/
+title: Preview of Notices
+section: announcements
+type: notice
+noindex: true
+eleventyExcludeFromCollections: true
+---
+{#- The Notices page as it will look when the coming issue goes live, including scheduled notices
+    and leaving out those that expire before then (collection previewNotices). -#}
+{%- set asOf = collections.previewSectionPages[0].asOf %}
+<p class="preview-banner">
+  <strong>Preview of Notices</strong> as it will look on {{ asOf | date("weekday") }}, at 6 a.m., including the notices scheduled for that day. Drafts aren't shown. Past notices aren't listed here. <a href="/preview/">All previews</a>
+</p>
+<div class="events-page narrow-wide">
+  <header class="section-head section-head-row">
+    <div>
+      <h1>Notices</h1>
+      <p>{{ announcements_page.notices_intro }}</p>
+    </div>
+    <a class="button" href="/submit/">Submit a notice</a>
+  </header>
+  <p class="disclaimer small">{{ announcements_page.disclaimer }}</p>
+  <ul class="headline-list notice-list">
+    {%- for item in collections.previewNotices %}
+    <li><a href="{{ item.url }}">{{ item.data.title | smart }}</a>{% if item.preview %} <span class="preview-tag scheduled">Scheduled</span>{% endif %} <span class="meta">{% if item.data.organizer %}{{ item.data.organizer }} · {% endif %}Posted {{ item.data.date | date }}{% if item.data.expires %} · Through {{ item.data.expires | date("short") }}{% endif %}</span></li>
+    {%- else %}
+    <li>No community notices right now.</li>
+    {%- endfor %}
+  </ul>
+</div>

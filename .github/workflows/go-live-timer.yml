@@ -1,0 +1,55 @@
+# The go-live timer: updates the website right at 6:02 a.m. on the day scheduled stories, events or
+# notices go live, so they appear on time. GitHub's own schedules (the daily runs in publish.yml)
+# can start hours late or not at all; a run started this way starts within a minute or so.
+#
+# Started automatically by "Publish website" (scripts/start-go-live-timer.js) whenever something
+# is due within 30 hours; there's nothing to do by hand. A run can last at most 6 hours, so a
+# longer wait is done in parts: each part waits up to 5 hours 40 minutes, then starts the next.
+# Only one timer waits at a time: starting a new one stops the old one (shown as "cancelled",
+# which is normal).
+name: Go-live timer
+
+on:
+  workflow_dispatch:
+    inputs:
+      at:
+        description: "When to update the website, in UTC (for example 2026-12-18T11:02:00Z). Filled in automatically."
+        required: true
+        type: string
+
+permissions:
+  actions: write
+
+concurrency:
+  group: go-live-timer
+  cancel-in-progress: true
+
+jobs:
+  wait:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - name: Wait, then update the website
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          AT: ${{ inputs.at }}
+        run: |
+          if ! [[ "$AT" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$ ]]; then
+            echo "Not a time: $AT"; exit 1
+          fi
+          target=$(date -u -d "$AT" +%s)
+          wait=$(( target - $(date -u +%s) ))
+          part=$(( 5 * 3600 + 40 * 60 ))
+          if [ "$wait" -gt "$part" ]; then
+            echo "Waiting $(( part / 60 )) minutes, then handing over to a new timer for $AT."
+            sleep "$part"
+            gh workflow run go-live-timer.yml --repo "$REPO" --ref main -f at="$AT"
+            exit 0
+          fi
+          if [ "$wait" -gt 0 ]; then
+            echo "Waiting $(( wait / 60 )) minutes, until $AT."
+            sleep "$wait"
+          fi
+          echo "Updating the website now."
+          gh workflow run publish.yml --repo "$REPO" --ref main

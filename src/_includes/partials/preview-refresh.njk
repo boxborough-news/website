@@ -1,0 +1,80 @@
+{#- On preview pages: reload by itself when a newer copy of the website is live, so editors don't
+    have to keep reloading (browsers keep a saved copy of a page for up to 10 minutes). On /preview/
+    it also shows whether the website is updating right now, or whether the last update failed,
+    from GitHub's public list of "Publish website" runs. -#}
+<script>
+(function () {
+  var BUILD = {{ buildInfo.id | dump | safe }};
+  var BASE = {{ "/" | url | dump | safe }};
+  var REPO = {{ buildInfo.repo | dump | safe }};
+  var status = document.getElementById("site-status-live");
+
+  function reloadFresh(id) {
+    // At most one reload per newer copy, in case a saved copy is still being served.
+    var key = "preview-reloaded-" + location.pathname + "-" + id;
+    try { if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, "1"); } catch (e) {}
+    var u = new URL(location.href);
+    u.searchParams.set("v", id);
+    location.replace(u.toString());
+  }
+  function checkBuild() {
+    if (document.visibilityState !== "visible") return;
+    fetch(BASE + "build.json?t=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { if (j && j.id && j.id !== BUILD) reloadFresh(j.id); })
+      .catch(function () {});
+  }
+
+  function timeText(iso) {
+    var d = new Date(iso);
+    var t = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit" }).format(d);
+    return t.replace(/\s?AM$/i, " a.m.").replace(/\s?PM$/i, " p.m.").replace(/:00 /, " ");
+  }
+  var nextRunCheck = 0;
+  function checkRuns() {
+    if (!status || Date.now() < nextRunCheck || document.visibilityState !== "visible") return;
+    nextRunCheck = Date.now() + 5 * 60 * 1000;
+    fetch("https://api.github.com/repos/" + REPO + "/actions/workflows/publish.yml/runs?per_page=6", { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        if (!j || !j.workflow_runs) return;
+        var runs = j.workflow_runs;
+        var running = runs.filter(function (r) { return r.status !== "completed"; })[0];
+        var done = runs.filter(function (r) { return r.status === "completed" && r.conclusion !== "cancelled" && r.conclusion !== "skipped"; })[0];
+        var msg = "", cls = "";
+        if (running) {
+          var mins = Math.max(0, Math.round((Date.now() - new Date(running.run_started_at || running.created_at)) / 60000));
+          msg = "The website is updating now (started " + (mins < 1 ? "less than a minute" : mins === 1 ? "1 minute" : mins + " minutes") + " ago). This page will reload by itself when the update is live, usually within 5 to 10 minutes.";
+          cls = "is-updating";
+          nextRunCheck = Date.now() + 90 * 1000;
+        } else if (done && done.conclusion === "failure") {
+          msg = "The last website update, at " + timeText(done.created_at) + ", didn't work, so recent changes aren't on the website yet. Nothing you saved is lost. Please tell Alex.";
+          cls = "is-failed";
+        }
+        status.textContent = msg;
+        status.className = "site-status-live " + cls;
+        status.hidden = !msg;
+      })
+      .catch(function () {});
+  }
+
+  // On /preview/: if something was due to go live at 6 a.m. and it's now past 6:30 a.m. that day
+  // (Boston time) but this copy of the website was made before then, the update didn't happen.
+  var golive = document.getElementById("golive-warning");
+  function checkGoLive() {
+    if (!golive || !golive.dataset.golive) return;
+    var parts = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date());
+    var p = {};
+    parts.forEach(function (x) { p[x.type] = x.value; });
+    var today = p.year + "-" + p.month + "-" + p.day;
+    var mins = Number(p.hour) * 60 + Number(p.minute);
+    var due = golive.dataset.golive;
+    golive.hidden = !(today > due || (today === due && mins >= 6 * 60 + 30));
+  }
+
+  function tick() { checkBuild(); checkRuns(); checkGoLive(); }
+  setInterval(tick, 30000);
+  document.addEventListener("visibilitychange", tick);
+  tick();
+})();
+</script>

@@ -1,0 +1,40 @@
+{#- A News or Features listing page: sp = { section, items, prev, next, number, total }. Used by
+    src/section.njk and, with asOf (the coming Friday), by the preview in src/preview/section.njk. -#}
+<header class="section-head">
+  <h1>{{ sp.section.name }}</h1>
+  <p>{{ sp.section.blurb }}</p>
+  <p class="section-archive-link"><a href="{{ collections.archiveYears[0].url }}?show={{ sp.section.key }}">Browse all {{ sp.section.name }} by issue, back to 2023&nbsp;→</a></p>
+</header>
+
+<div class="section-grid">
+  <div class="section-main">
+    <div class="river">
+      {%- set lastIssue = "" %}
+      {%- for item in sp.items %}
+      {%- set iss = item.data.date | issueOf %}
+      {%- if iss != lastIssue %}
+      <h2 class="issue-head" id="issue-{{ iss }}">{% if iss | isUpcomingIssue(asOf) %}New this week{% else %}{{ iss | date("long") }} issue{% endif %}</h2>
+      {%- set lastIssue = iss %}
+      {%- endif %}
+      {%- set size = "medium" %}{% set showImage = true %}{% set showSection = false %}{% set teaserMin = 30 %}{% set teaserWords = 45 %}{% set hideDate = not (iss | isUpcomingIssue(asOf)) %}
+      {% include "partials/story.njk" %}
+      {%- else %}
+      <p>Nothing here yet.</p>
+      {%- endfor %}
+    </div>
+
+    {%- set secKey = sp.section.key %}{% set secName = sp.section.name %}{% set where = "bottom" %}
+    {% include "partials/older-stories.njk" %}
+
+    {%- if sp.prev or sp.next %}
+    <nav class="pager" aria-label="More stories">
+      {%- if sp.prev %}<a href="{{ sp.prev }}">← Newer</a>{% else %}<span></span>{% endif %}
+      <span>Page {{ sp.number }} of {{ sp.total }}</span>
+      {%- if sp.next %}<a href="{{ sp.next }}">Older →</a>{% else %}<span></span>{% endif %}
+    </nav>
+    {%- endif %}
+  </div>
+  <aside class="section-side">
+    {% include "partials/this-week.njk" %}
+  </aside>
+</div>

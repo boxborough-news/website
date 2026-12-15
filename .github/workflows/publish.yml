@@ -1,7 +1,10 @@
 # Builds the website and publishes it to GitHub Pages.
-# Runs whenever an editor saves in Pages CMS, and again every morning so that
-# articles scheduled for today appear (from 6 a.m.; see GO_LIVE_HOUR in lib/content.js)
-# and stale notices disappear.
+# Runs whenever an editor saves in Pages CMS. Scheduled stories go live at 6 a.m. on their date
+# (GO_LIVE_HOUR in lib/content.js): after each build, the go-live timer (go-live-timer.yml) is
+# started when something is due within 30 hours, and it runs this workflow at 6:02 a.m. The daily
+# scheduled runs below keep notices and town meetings up to date, and are a backup for the timer
+# (GitHub can start scheduled runs hours late, as on Dec. 11, 2026).
+# On Friday mornings, once the new issue is live, it also starts the weekly email draft.
 name: Publish website
 
 on:
@@ -23,6 +26,7 @@ permissions:
   contents: read
   pages: write
   id-token: write
+  actions: write # to start the go-live timer and the Friday email draft
 
 concurrency:
   group: pages
@@ -54,6 +58,11 @@ jobs:
         continue-on-error: true
         env:
           SITE_URL: ${{ vars.SITE_URL }}
+      - name: Start the go-live timer if something is due within 30 hours
+        run: node scripts/start-go-live-timer.js
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
@@ -67,3 +76,20 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  # Friday from 6 a.m. (Boston time), once the new issue is live: make the weekly email draft in
+  # Kit. It does nothing if this Friday's draft already exists, so edits made in Kit are kept.
+  friday-email:
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
+      - name: Start the weekly email draft on Friday mornings
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          if [ "$(TZ=America/New_York date +%u)" = 5 ] && [ "$(TZ=America/New_York date +%-H)" -ge 6 ]; then
+            gh workflow run newsletter.yml --repo "$REPO" --ref main -f scheduled=true
+          else
+            echo "Not Friday morning or later in Boston; no email draft."
+          fi

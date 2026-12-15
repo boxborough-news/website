@@ -611,14 +611,6 @@ actions:
       title: Create email draft?
       message: This builds this week's newsletter and saves it as a draft in Kit. Nothing is sent.
       button: Create draft
-  - name: archive-old
-    label: Move older articles to the archive
-    workflow: archive-old-articles.yml
-    ref: current
-    confirm:
-      title: Move older articles to the archive?
-      message: Moves articles more than two months old from the Articles list to the Archive list. This also happens automatically on the 1st of each month. Nothing changes on the website.
-      button: Move articles
   - name: rebuild
     label: Rebuild the website
     workflow: publish.yml

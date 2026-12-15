@@ -14,12 +14,17 @@ eleventyExcludeFromCollections: true
     <h1 class="article-title">Preview</h1>
   </header>
   <div class="prose">
-    <p>This page shows everything saved in Pages CMS that isn't on the website yet, so you can check how it will look. It updates about two minutes after you click Save. Readers can't find this page: it isn't linked from the website or listed in search engines.</p>
-    <p><a href="/preview/home/">Preview the home page</a> and <a href="/preview/email/">the email</a> as they'll look on the coming Friday, including the stories scheduled for that day.</p>
-    <p>Printable flyer: <a href="/print/this-week/">this week's one-page summary</a> to post on bulletin boards (<a href="/print/this-week.pdf">PDF</a>, updated every morning).</p>
+    <p>This page shows everything saved in Pages CMS that isn't on the website yet, so you can check how it will look. Readers can't find this page: it isn't linked from the website or listed in search engines.</p>
+    <p>See how these pages will look on the coming Friday, including everything scheduled for that day: <a href="/preview/home/">home page</a>, <a href="/preview/news/">News</a>, <a href="/preview/features/">Features</a>, <a href="/preview/notices/">Notices</a> and <a href="/preview/email/">the email</a>.</p>
+    <p>Printable flyer: <a href="/print/this-week/">this week's one-page summary</a> to post on bulletin boards (<a href="/print/this-week.pdf">PDF</a>). It always shows the issue that's on the website now, so it switches to the new issue at 6 a.m. Friday.</p>
   </div>
 
-  <p class="site-updated"><strong>Website last updated: {{ previewChecks.updated }}</strong><br>After you save in Pages CMS, this time should change within about 10 minutes (reload this page to check). If it hasn't changed after 15 minutes, the website may be stuck: please tell Alex.</p>
+  <div class="site-updated">
+    <p><strong>Website last updated: {{ buildInfo.text }}</strong></p>
+    <p id="site-status-live" class="site-status-live" hidden></p>
+    <p id="golive-warning" class="site-status-live is-failed" data-golive="{{ previewChecks.nextGoLive }}" hidden>Items scheduled for {{ previewChecks.nextGoLive | date("weekday") if previewChecks.nextGoLive else "today" }} should have gone live at 6 a.m., but the website hasn't updated since then. In Pages CMS, click <strong>Rebuild the website</strong> (under Actions): they'll be live in about 10 minutes.</p>
+    <p>After you save in Pages CMS, the website updates within about 5 to 10 minutes (a little longer when there are new photos). The preview pages reload by themselves when the update is live. If this time hasn't changed after 15 minutes, please tell Alex.</p>
+  </div>
 
   {#- Things editors should look at: a top story with no real photo, links to old-site stories
       whose new address isn't known, and titles that repeat an earlier item's. -#}

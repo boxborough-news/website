@@ -1,0 +1,20 @@
+---
+layout: layouts/base.njk
+pagination:
+  data: collections.previewSectionPages
+  size: 1
+  alias: sp
+permalink: "{{ sp.url }}"
+noindex: true
+eleventyExcludeFromCollections: true
+eleventyComputed:
+  title: "Preview of {{ sp.section.name }}"
+  section: "{{ sp.section.key }}"
+---
+{#- The first page of News or Features as it will look when the coming issue goes live,
+    including scheduled stories (collection previewSectionPages in eleventy.config.js). -#}
+{%- set asOf = sp.asOf %}
+<p class="preview-banner">
+  <strong>Preview of {{ sp.section.name }}</strong> as it will look on {{ asOf | date("weekday") }}, at 6 a.m., including the stories scheduled for that day. Drafts aren't shown. <a href="/preview/">All previews</a>
+</p>
+{% include "partials/section-body.njk" %}

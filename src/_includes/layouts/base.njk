@@ -133,5 +133,6 @@
     })();
     {% set fallback = "" %}{% include "partials/old-links-script.njk" %}
   </script>
+  {%- if page.url and page.url.startsWith("/preview/") %}{% include "partials/preview-refresh.njk" %}{% endif %}
 </body>
 </html>

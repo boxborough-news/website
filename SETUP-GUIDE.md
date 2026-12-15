@@ -103,16 +103,20 @@ Editor clicks Save in Pages CMS
         ▼
 GitHub Actions "Publish website" runs  ──►  builds the site with Eleventy  ──►  GitHub Pages (the live site)
         ▲
-        └── also runs every morning just after 6 a.m. and at ~1 p.m., so scheduled articles appear (articles dated today go live at 6 a.m.), the Town Hall box expires, and town meetings refresh
+        ├── "Go-live timer": started after a build when something is due within 30 hours; waits until
+        │   6:02 a.m. on the day and runs "Publish website", so scheduled articles appear on time
+        └── also runs on GitHub's schedule every morning and at ~1 p.m. (can be hours late), so notices
+            expire and town meetings refresh, and as a backup for the timer
 
-Friday ~6:20 a.m.: GitHub Actions "Weekly newsletter draft"
-        builds the site, takes /newsletter/this-week.json  ──►  Kit API: creates (or updates) a DRAFT broadcast
+Friday, once the new issue is live: "Publish website" starts "Weekly newsletter draft"
+        builds the site, takes /newsletter/this-week.json  ──►  Kit API: creates a DRAFT broadcast
+        (once: later Friday runs leave the draft, or the sent email, alone)
 ```
 
 - **Content** is plain text files in `src/articles`, `src/announcements` and `src/pages`, plus settings in `src/_data/*.json`. Because the content is just files, the paper can never be locked into any service.
 - **Every change is versioned.** Anything can be restored from the repository's history on GitHub.
 - **Import from the tracker sheet.** `scripts/import-from-sheet.js`, run by `.github/workflows/import-stories.yml` (the "Import stories from the tracker sheet" action in Pages CMS), reads the editors' Google Sheet (set in `src/_data/importer.json`: sheet link, tab names, the earliest issue to import, and `import_announcements`, off for now), the linked Google Docs or Word files and the Drive photos, all through their "anyone with the link" sharing, so no Google account or key is needed. Columns are found by their headings, so they can be moved. Each imported item records its source (`import_source`) and a fingerprint (`import_hash`): a later import updates it only if nobody has edited it in Pages CMS. A summary is saved to `src/_data/importReport.json` and shown on `/preview/`. To test without the internet, `IMPORT_FIXTURES=<folder>` maps URLs to local files (see the script).
-- **Go-live time and previews.** Articles and announcements dated today appear from 6 a.m. Boston time (`GO_LIVE_HOUR` in `lib/content.js`). Anything not live yet (drafts, future dates) is shown on the unlisted, no-index `/preview/` pages (`src/_data/previewItems.js`, `src/preview/`), including `/preview/email/`, the coming Friday's email with scheduled stories.
+- **Go-live time and previews.** Articles and announcements dated today appear from 6 a.m. Boston time (`GO_LIVE_HOUR` in `lib/content.js`). GitHub's own schedules can start hours late or not at all (on Dec. 11, 2026 the issue didn't go live until someone clicked Rebuild), so `scripts/start-go-live-timer.js` (run after each build) starts `.github/workflows/go-live-timer.yml` when something is due within 30 hours; it waits, in parts of at most 5 h 40 min, and runs "Publish website" at 6:02 a.m. Runs started this way begin promptly. `/preview/` shows a red warning after 6:30 a.m. if the site hasn't been rebuilt since a go-live time. Anything not live yet (drafts, future dates) is shown on the unlisted, no-index `/preview/` pages (`src/_data/previewItems.js`, `src/preview/`), including `/preview/email/`, the coming Friday's email with scheduled stories.
 - **Photos:** editors' uploads go in `src/media`. The build publishes resized copies (640 px and 1280 px, WebP and JPEG) plus a 1200 px image for email and Facebook previews. Full-size originals are not published, which keeps the site small.
 - **Search** uses Pagefind and runs entirely inside the static site, with no outside service.
 
@@ -120,7 +124,7 @@ Friday ~6:20 a.m.: GitHub Actions "Weekly newsletter draft"
 - **Sections** (News, Features…): edit `src/_data/sections.json`, *and* add the same option to the `section` field in `.pages.yml`.
 - **Colors and fonts:** the variables at the top of `src/assets/css/site.css`. The logo and wordmark images are in `src/assets/brand/`.
 - **Email design:** `lib/newsletter.js`.
-- **Timing of the Friday draft:** the `cron` line in `.github/workflows/newsletter.yml` (in UTC).
+- **Timing of the Friday draft:** the `friday-email` job in `.github/workflows/publish.yml` starts it after any Friday build from 6 a.m. Boston time on.
 
 ### Working on the site on your own computer
 ```

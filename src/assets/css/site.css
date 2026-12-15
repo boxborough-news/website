@@ -616,6 +616,11 @@ main.wrap { padding-top: 28px; padding-bottom: 64px; min-height: 60vh; }
 .import-report ul { margin: 0 0 12px; padding-left: 22px; }
 .import-report li { margin: 4px 0; }
 .site-updated { font-family: var(--sans); font-size: 16px; background: #eef3f9; border-left: 4px solid var(--navy); padding: 10px 14px; margin: 8px 0 22px; }
+.site-updated p { margin: 0 0 6px; }
+.site-updated p:last-child { margin-bottom: 0; }
+.site-status-live { font-weight: 700; padding: 6px 10px; border-radius: 3px; }
+.site-status-live.is-updating { background: #fff4d6; }
+.site-status-live.is-failed { background: #fbe3e5; color: var(--red-dark); }
 .preview-checks { border-left: 4px solid var(--red); }
 .preview-checks .small { word-break: break-all; }
 .preview-warning { color: var(--red-dark); }

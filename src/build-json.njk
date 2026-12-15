@@ -1,0 +1,5 @@
+---
+permalink: /build.json
+eleventyExcludeFromCollections: true
+---
+{{ { id: buildInfo.id, built: buildInfo.iso } | dump | safe }}

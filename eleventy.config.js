@@ -279,13 +279,36 @@ export default function (eleventyConfig) {
   // The home page as it will look when the coming issue goes live at 6 a.m. Friday: the published
   // articles plus those scheduled (not drafts) from src/_data/previewItems.js, whose links go to
   // their preview pages.
-  eleventyConfig.addCollection("previewHomeStories", (api) => {
+  // Scheduled (not draft) articles and announcements from src/_data/previewItems.js, shaped like
+  // collection items, with links to their preview pages.
+  const scheduledItems = (api, wantAnn) => {
     const previewItems = (api.getAll()[0] && api.getAll()[0].data.previewItems) || [];
-    const scheduled = previewItems
-      .filter((p) => !p.isAnn && p.status === "scheduled" && p.date)
+    return previewItems
+      .filter((p) => !!p.isAnn === wantAnn && p.status === "scheduled" && p.date)
       .map((p) => ({ url: p.url, preview: true, data: { ...p.data, date: p.date, teaser: p.teaser, opening: p.opening, shareImage: p.shareImage, top_story: p.data.top_story === true } }));
-    const all = [...articles(api), ...scheduled].sort(byNewest);
+  };
+  eleventyConfig.addCollection("previewHomeStories", (api) => {
+    const all = [...articles(api), ...scheduledItems(api, false)].sort(byNewest);
     return buildHomeStories(all, issueFriday(todayET()));
+  });
+
+  // The first page of News and Features, and the Notices page, as they will look when the coming
+  // issue goes live at 6 a.m. Friday (/preview/news/, /preview/features/, /preview/notices/).
+  eleventyConfig.addCollection("previewSectionPages", (api) => {
+    const sections = JSON.parse(fs.readFileSync("src/_data/sections.json", "utf8"));
+    const all = [...articles(api), ...scheduledItems(api, false)].sort(byNewest);
+    const asOf = issueFriday(todayET());
+    return sections.map((s) => ({
+      section: s,
+      items: all.filter((i) => i.data.section === s.key).slice(0, 20),
+      asOf,
+      url: `/preview/${s.key}/`,
+    }));
+  });
+  eleventyConfig.addCollection("previewNotices", (api) => {
+    const asOf = issueFriday(todayET());
+    const notice = (i) => isNotice(i) && (!ymd(i.data.expires) || ymd(i.data.expires) >= asOf);
+    return [...announcements(api), ...scheduledItems(api, true)].filter(notice).sort(byNewest);
   });
 
   // Section listing pages (News, Features), 20 stories per page: /news/, /news/page-2/ …
@@ -423,7 +446,8 @@ export default function (eleventyConfig) {
   eleventyConfig.addFilter("range", (a, b) => formatRange(a, b));
   eleventyConfig.addFilter("issueOf", (v) => issueFriday(v));
   // True for an issue that hasn't come out yet (its Friday is still ahead).
-  eleventyConfig.addFilter("isUpcomingIssue", (key) => key > lastFriday());
+  // asOf: the issue to treat as current (preview pages pass the coming Friday).
+  eleventyConfig.addFilter("isUpcomingIssue", (key, asOf) => key > (asOf || lastFriday()));
   eleventyConfig.addFilter("rangeLong", (a, b) => (ymd(a) ? formatRange(a, b) + ", " + ymd(b || a).slice(0, 4) : ""));
   eleventyConfig.addFilter("plusDays", (v, n) => addDays(ymd(v), n));
   eleventyConfig.addFilter("uniqueBy", (arr, key) => {

@@ -1,22 +1,17 @@
 // Things shown at the top of the Preview page (/preview/) for editors:
-//   updated   when this copy of the website was made, so editors can tell whether the site is
-//             still updating after they save (it normally updates within about 10 minutes)
 //   clashes   items whose title repeats an earlier item's, so they got "-2" added to their
 //             address (lib/addresses.js)
+//   nextGoLive  the date (YYYY-MM-DD) the next scheduled item goes live at 6 a.m., for the
+//             warning shown when the website hasn't updated since that moment
 //   oldLinks  recent articles, events and notices with links to old-site stories whose new
 //             address isn't known (lib/old-links.js), to be fixed by hand
 import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
-import { formatDate, todayET, isPublished, ymd, cleanTitle } from "../../lib/content.js";
+import { isPublished, ymd, cleanTitle } from "../../lib/content.js";
 import { addressSlug, clashes } from "../../lib/addresses.js";
 import { unknownOldLinks } from "../../lib/old-links.js";
-
-// "Wed., Dec. 9, 6:07 a.m." in Boxborough time.
-function nowText() {
-  const t = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit", hour12: true }).format(new Date());
-  return `${formatDate(todayET(), "eventday")}, ${t.replace(/\s?AM$/i, " a.m.").replace(/\s?PM$/i, " p.m.").replace(/:00 /, " ")}`;
-}
+import { nextGoLiveDate } from "../../lib/go-live.js";
 
 function mdFiles(dir) {
   if (!fs.existsSync(dir)) return [];
@@ -59,5 +54,5 @@ export default function () {
     const links = unknownOldLinks(item.content);
     if (links.length) oldLinks.push({ title: item.title, url: item.url, links });
   }
-  return { updated: nowText(), clashes: repeated, oldLinks };
+  return { clashes: repeated, oldLinks, nextGoLive: nextGoLiveDate() };
 }

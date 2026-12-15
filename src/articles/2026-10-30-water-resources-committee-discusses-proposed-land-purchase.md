@@ -1,22 +1,18 @@
 ---
-title: "Water Resources Committee Discusses Proposed Land Purchase, Regional Water Supply, Localized PFAS Contamination"
+title: >-
+  Water Resources Committee Discusses Proposed Land Purchase, Regional Water
+  Supply, Localized PFAS Contamination
+section: news
 date: 2026-10-30
-section: "news"
-byline: ""
-summary: ""
-image: "/media/water-resources-committee-discusses-proposed-land-purchase.jpg"
-image_alt: ""
-image_caption: ""
-image_fit: "photo"
-image_credit: ""
+image: /media/water-resources-committee-discusses-proposed-land-purchase.jpg
+image_fit: photo
+image_focus: center
 top_story: false
 draft: false
-import_source: "doc:1xqktbhGWSnBCpn5aGLfiKA3NQSB-UHvZVPW_536qgSQ"
-import_hash: "b14212d5dcbcb1d7"
 ---
 In a lengthy meeting on October 20, the Boxborough Water Resources Committee (WRC) discussed the potential impact of neighboring towns’ efforts to connect to the Massachusetts Water Resource Authority (MWRA), the Littleton-Boxborough waterline project, and PFAS contamination in a private, residential well on Flagg Hill Road.
 
-The committee first heard a presentation from Town Planner Alec Wade  and Agricultural Commission Vice Chair John Neyland regarding [Fall Town Meeting Warrant Article 4](https://www.boxboroughnews.org/news#h.9nj1di89ypkd) about the proposed acquisition of 276 Middle Road, including the plan to maintain the property as a working farm.
+The committee first heard a presentation from Town Planner Alec Wade  and Agricultural Commission Vice Chair John Neyland regarding [Fall Town Meeting Warrant Article 4](https://boxborough-news.github.io/website/2026/11/town-to-host-info-session-on-november-9-to-help-voters/) about the proposed acquisition of 276 Middle Road, including the plan to maintain the property as a working farm.
 
 Wade reported that Sudbury Valley Trustees (SVT), who have pledged up to $500,000 to offset the cost of the property, have indicated that at least part of their contribution is contingent on the negotiation of one of one or more “conservation restrictions” (CRs) on the three adjacent parcels already owned by the town.
 
@@ -54,6 +50,6 @@ Other WRC members recalled that elevated levels of PFAS were also found in a wel
 
 It’s going to be a while before we get the results from the state or if we’re going to be allowed to see them,” Lynch said. “We’re not out of the woods yet…the Town of Boxborough still has to face up that we have some water problems.”
 
-The recording of the WRC meeting is available at [https://www.dropbox.com/scl/fo/9xfnoq9bekir4hk8272oq/AEgMI_o-wHykPCvokf3vTEo?rlkey=4n9h3m62z2tii9o6vmlvm2bav&st=shjf5cpt&dl=0](https://www.dropbox.com/scl/fo/9xfnoq9bekir4hk8272oq/AEgMI_o-wHykPCvokf3vTEo?rlkey=4n9h3m62z2tii9o6vmlvm2bav&st=shjf5cpt&dl=0)   
+The recording of the WRC meeting is available at [https://www.dropbox.com/scl/fo/9xfnoq9bekir4hk8272oq/AEgMI\_o-wHykPCvokf3vTEo?rlkey=4n9h3m62z2tii9o6vmlvm2bav&amp;st=shjf5cpt&amp;dl=0](https://www.dropbox.com/scl/fo/9xfnoq9bekir4hk8272oq/AEgMI_o-wHykPCvokf3vTEo?rlkey=4n9h3m62z2tii9o6vmlvm2bav&st=shjf5cpt&dl=0)  
 The WRC’s next meeting is November 6 at 7 p.m. via Zoom.  
 Meeting link: [https://us02web.zoom.us/j/87402159095?pwd=zauKX9r0URP2xdCV1cp0SCDUidtNaK.1](https://us02web.zoom.us/j/87402159095?pwd=zauKX9r0URP2xdCV1cp0SCDUidtNaK.1)

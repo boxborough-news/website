@@ -1,18 +1,14 @@
 {
-  "ran_at": "2026-12-06T22:18:19.868Z",
-  "ran_at_text": "Sun., Dec. 6, 5:18 p.m.",
+  "ran_at": "2026-12-11T03:26:11.533Z",
+  "ran_at_text": "Thu., Dec. 10, 10:26 p.m.",
   "issue": "2026-12-11",
   "added": [
-    "Ballot Vote Required for the Purchase of the Property at 276 Middle Road Scheduled for December 22",
-    "Personnel Board Hears Library Director Proposal for “Circulation Coordinator” Position",
-    "Meditations with Ann: Heart Openings",
-    "Acton-Boxborough Cultural Council Awards $20,097 in Local Project Grants",
-    "Select Board Accepts Donations to Boxborough Community Services Account",
-    "Planning Board Opens Public Hearing for Fire Station Site Plan Application",
-    "Finance Committee Discusses Budget Strategy and Guidance for Fiscal Year 2028",
-    "After Devastating Fire, Leverett House is Ready for Occupancy",
-    "School Committee Votes to Select Dr. Jessica Rose as Next ABRSD Superintendent",
-    "FSBC Receives Project Cost Estimate of $27.4M"
+    "Community Preservation Committee Holds Public Hearing and Approves Three Ongoing Projects for Funding",
+    "Agricultural Commission Votes to Authorize “Phase I ESA” for 276 Middle Road",
+    "Town Hosts Holiday Celebrations at Fire Station",
+    "Meet Boxborough’s New Human Services/Council on Aging Director",
+    "Planning Board Conducts Second Public Hearing for Fire Station",
+    "Board of Health Receives Update on State PFAS Testing in Flagg Hill Road Area"
   ],
   "updated": [],
   "unchanged": [],
@@ -20,8 +16,8 @@
   "already": [],
   "problems": [
     {
-      "title": "Cabaret Night - High School plays/musicals",
-      "message": "the document isn't shared with \"anyone with the link\""
+      "title": "Community Preservation Committee Holds Public Hearing and Approves Three Ongoing Projects for Funding",
+      "message": "the photo cell says \"Town Hall\" but has no link, so the story came in without a photo. Choose one in Pages CMS (open the article, click Main photo and pick it from the photo library). Photos already on the site that may match: free-cash-oct16.jpg (used with \"Finance Committee Discusses Preliminary Five-Year Budget Forecast for Fiscal 2028\", Nov. 6, 2026); announcements/11-senate-candidate-forum-01.jpg (used with \"Middlesex and Worcester Senate District Candidate Forum\", Sept. 25, 2026); archive/2026/08-finance-committee-proposes-policy-to-prevent-deficit.jpg (used with \"Finance Committee Proposes Policy to Prevent Deficit Spending\", Aug. 6, 2026)."
     }
   ]
 }

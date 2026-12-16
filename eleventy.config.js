@@ -8,24 +8,28 @@ import { newHomeFor as oldSiteHome } from "./lib/old-links.js";
 import {
   md, todayET, ymd, addDays, formatDate, formatRange, isPublished, teaser, stripHtml, smartQuotes, words, sentences,
   preview, weekStart, issueFriday, parseTimeRange, icsCalendar, googleCalendarUrl, weekdayList, nextOnDays, daysLabel, continued,
-  agendasLink,
+  agendasLink, currentIssueFriday, siteAddress,
 } from "./lib/content.js";
 
 const site = JSON.parse(fs.readFileSync("src/_data/site.json", "utf8"));
 // SITE_URL (set in the GitHub workflow) wins over the value in Site Settings.
-const siteUrl = (process.env.SITE_URL || site.url).replace(/\/$/, "");
+const siteUrl = siteAddress(process.env.SITE_URL || site.url);
+if (siteUrl.toLowerCase() !== String(process.env.SITE_URL || site.url || "").trim().replace(/\/+$/, "").toLowerCase()) {
+  console.warn(`[site] The website address "${process.env.SITE_URL || site.url}" was read as ${siteUrl}. Check "Website address" in Site settings.`);
+}
 const pathPrefix = new URL(siteUrl + "/").pathname;
 
+const titleOf = (i) => String(i.data.title ?? "");
 const byNewest = (a, b) =>
   ymd(b.data.date).localeCompare(ymd(a.data.date)) ||
   (b.data.top_story === true) - (a.data.top_story === true) ||
-  a.data.title.localeCompare(b.data.title);
+  titleOf(a).localeCompare(titleOf(b));
 
-// The most recent Friday on or before today: the latest issue that has come out.
-const lastFriday = () => {
-  const f = issueFriday(todayET());
-  return f === todayET() ? f : addDays(f, -7);
-};
+// The latest issue that has come out: the most recent Friday, from 6 a.m. that day (before then,
+// the Friday before). Until Friday's stories go live, the home page, the flyer and the sample email
+// stay on last week's full issue, rather than switching at midnight to an issue with only the
+// week's mid-week stories in it.
+const lastFriday = () => currentIssueFriday();
 // The newest issue (Friday) with articles that has come out. Falls back to the newest issue.
 const currentIssue = (all, last = lastFriday()) => {
   const out = all.find((i) => issueFriday(i.data.date) <= last);
@@ -43,11 +47,46 @@ export default function (eleventyConfig) {
   eleventyConfig.addGlobalData("siteUrl", siteUrl);
   eleventyConfig.addGlobalData("today", todayET());
 
+  // ---- One bad file never stops the whole website --------------------------------------
+  // (On Dec. 6, 2026 a single repeated title stopped every update for a day.) An item that
+  // can't be read properly is left off the website instead, and the Preview page lists it
+  // under "Please check" (src/_data/previewChecks.js) so an editor can fix it.
+  //
+  // Settings (front matter) that aren't valid YAML: read as an empty draft.
+  const readYaml = eleventyConfig.frontMatterParsingOptions?.engines?.yaml;
+  if (typeof readYaml === "function") {
+    eleventyConfig.setFrontMatterParsingOptions({
+      engines: {
+        yaml: (text, options) => {
+          try {
+            return readYaml(text, options);
+          } catch (err) {
+            const problem = String(err.message || err).split("\n")[0];
+            console.warn(`[front matter] ${options?.filePath || "A file"} can't be read (${problem}); it is left off the website.`);
+            return { draft: true, front_matter_error: problem };
+          }
+        },
+      },
+    });
+  }
+  // A "date" typed as text that isn't a real date ("TBD", "Dec 18") would make Eleventy stop with
+  // an error. Such an item is left off the website below (it has no publication date), so any
+  // date will do for Eleventy's own use. (The site itself only uses the day, "YYYY-MM-DD".)
+  const specialDates = new Set(["git last modified", "last modified", "git created", "created"]);
+  eleventyConfig.addDateParsing((value) => {
+    if (typeof value !== "string" || specialDates.has(value.trim().toLowerCase())) return undefined;
+    const day = ymd(value);
+    return day ? new Date(day + "T00:00:00Z") : new Date(0);
+  });
+
   // Drafts, and articles dated in the future, are left out until their day comes.
   // (The site rebuilds itself every morning, so scheduled articles appear on time.)
   eleventyConfig.addPreprocessor("unpublished", "md", (data) => {
+    if (data.front_matter_error) return false;
     const p = data.page.inputPath;
-    if (!/\/(past-)?articles\/|\/announcements\//.test(p)) return;
+    if (!/\/(past-)?articles\/|\/(past-)?announcements\//.test(p)) return;
+    // Without a real publication date an article, event or notice has no place on the site.
+    if (!ymd(data.date)) return false;
     if (!isPublished(data)) return false;
   });
 
@@ -64,10 +103,25 @@ export default function (eleventyConfig) {
     const to = oldSiteHome(href);
     return to ? prefix + to : null;
   };
+  // Links that editors copy from the website while it lives at its temporary address
+  // (boxborough-news.github.io/website/…) become links within the site, so they keep working
+  // after boxboroughnews.org moves over.
+  const TEMPORARY = /^https?:\/\/boxborough-news\.github\.io\/website(\/[^"'\s]*)?$/i;
+  // A link copied from a story's preview page (/preview/2026/12/…) points to the story itself:
+  // the preview page goes away once the story is live. (Not on the preview pages themselves.)
+  const PREVIEW_ITEM = new RegExp(`^(?:${prefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})?/preview/(?=\\d{4}/\\d{2}/[^/]+|announcements/[^/]+)`);
   eleventyConfig.addTransform("external-links-new-tab", function (content) {
     if (!(this.page.outputPath || "").endsWith(".html")) return content;
+    const onPreview = String(this.page.url || "").startsWith("/preview/");
+    // The email's web copies (/newsletter/…, /preview/email/) keep their full addresses, since
+    // they're copied into emails, where a link without the website's address doesn't work.
+    const email = /^\/(?:newsletter|preview\/email)\//.test(String(this.page.url || ""));
     return content.replace(/<a\s[^>]*>/gi, (tag) => {
       const href = (tag.match(/\shref\s*=\s*["']([^"']*)["']/i) || [])[1] || "";
+      const temporary = !email && href.match(TEMPORARY);
+      let own = temporary ? prefix + (temporary[1] || "/") : href;
+      if (!onPreview && !email) own = own.replace(PREVIEW_ITEM, prefix + "/");
+      if (own !== href) return tag.replace(href, own);
       const moved = /^https?:\/\//i.test(href) && newHomeFor(href);
       if (moved) return tag.replace(href, moved);
       if (!/^https?:\/\//i.test(href) || /\starget\s*=/i.test(tag)) return tag;
@@ -81,6 +135,15 @@ export default function (eleventyConfig) {
     });
   });
   eleventyConfig.addPlugin(rssPlugin);
+  // A story's text for the feed: photos are left out (feed readers would get the full-size
+  // originals, which aren't published), and links within the site get the site's address prefix.
+  eleventyConfig.addFilter("feedHtml", (html) =>
+    String(html || "")
+      .replace(/<figure\b[^>]*>\s*(?:<picture\b[\s\S]*?<\/picture>|<img\b[^>]*>)\s*(?:<figcaption\b[\s\S]*?<\/figcaption>)?\s*<\/figure>/gi, "")
+      .replace(/<picture\b[\s\S]*?<\/picture>/gi, "")
+      .replace(/<img\b[^>]*>/gi, "")
+      .replace(/<p>\s*<\/p>/g, "")
+      .replace(/(\s(?:href|src))="\/(?!\/)/g, `$1="${prefix}/`));
   eleventyConfig.addPlugin(eleventyImageTransformPlugin, {
     ...imageOptions,
     formats: ["webp", "jpeg"],
@@ -100,7 +163,9 @@ export default function (eleventyConfig) {
   // (moved there automatically each month, see scripts/archive-old-articles.js). Where a file
   // lives makes no difference to the website: addresses, sections and search are the same.
   const articles = (api) => api.getFilteredByGlob(["src/articles/*.md", "src/past-articles/**/*.md"]).sort(byNewest);
-  const announcements = (api) => api.getFilteredByGlob("src/announcements/*.md").sort(byNewest);
+  // Events and notices: likewise src/announcements, and src/past-announcements/YEAR/ for those
+  // that finished more than two months ago (moved by the same monthly script).
+  const announcements = (api) => api.getFilteredByGlob(["src/announcements/*.md", "src/past-announcements/**/*.md"]).sort(byNewest);
 
   eleventyConfig.addCollection("articles", articles);
   eleventyConfig.addCollection("news", (api) => articles(api).filter((i) => i.data.section === "news"));
@@ -120,27 +185,34 @@ export default function (eleventyConfig) {
   const isEvent = (i) => kindOf(i) === "event";
   const isNotice = (i) => kindOf(i) === "notice";
   const startOf = (i) => ymd(i.data.start_date);
-  const endOf = (i) => ymd(i.data.end_date) || ymd(i.data.start_date);
+  // An event's last day: its last day, or its date, or the date of its last session (so a series
+  // isn't listed under Past events while sessions are still to come).
+  const endOf = (i) => {
+    const sessions = (Array.isArray(i.data.sessions) ? i.data.sessions : []).map((x) => ymd(x && x.date));
+    return [ymd(i.data.end_date), ymd(i.data.start_date), ...sessions].filter(Boolean).sort().at(-1) || "";
+  };
   const minutes = (t) => (parseTimeRange(t) || { start: -1 }).start;
 
   // One row per date people can attend: a single event is one row, a series with
-  // "sessions" is one row per session. Rows that have ended are dropped.
-  function eventRows(api, from) {
+  // "sessions" is one row per session. Rows that have ended are dropped. `from`: as at that day
+  // (default today); `extra`: more items to include (the scheduled ones, for the email preview).
+  function eventRows(api, from, extra = []) {
     const today = from || todayET();
     const rows = [];
-    for (const item of announcements(api).filter(isEvent)) {
+    for (const item of [...announcements(api), ...extra].filter(isEvent)) {
       const d = item.data;
       const base = { item, url: item.url, organizer: d.organizer || "" };
       if (Array.isArray(d.sessions) && d.sessions.length) {
         for (const s of d.sessions) {
+          if (!s) continue;
           const date = ymd(s.date);
           if (!date || date < today) continue;
-          rows.push({ ...base, date, end: date, sort: date, ongoing: false, title: s.title || d.title, series: d.title,
+          rows.push({ ...base, date, end: date, sort: date, ongoing: false, title: String(s.title || d.title || ""), series: String(d.title || ""),
             time: s.time || "", location: s.location || d.location || "", town: s.town || d.town || "" });
         }
       } else {
         const start = startOf(item);
-        const end = endOf(item);
+        const end = ymd(item.data.end_date) > start ? ymd(item.data.end_date) : start;
         if (!start || end < today) continue;
         const days = weekdayList(d.weekdays);
         if (days.length && end > start) {
@@ -150,11 +222,11 @@ export default function (eleventyConfig) {
           if (!next) continue;
           rows.push({ ...base, date: next, end: next, sort: next, ongoing: false, runsThrough: end,
             days: /\b(mon|tue|wed|thu|fri|sat|sun)/i.test(d.time || "") ? "" : daysLabel(d.weekdays),
-            title: d.title, series: "", time: d.time || "", location: d.location || "", town: d.town || "" });
+            title: String(d.title || ""), series: "", time: d.time || "", location: d.location || "", town: d.town || "" });
           continue;
         }
         const ongoing = start < today;
-        rows.push({ ...base, date: start, end, sort: ongoing ? today : start, ongoing, title: d.title, series: "",
+        rows.push({ ...base, date: start, end, sort: ongoing ? today : start, ongoing, title: String(d.title || ""), series: "",
           time: d.time || "", location: d.location || "", town: d.town || "" });
       }
     }
@@ -190,8 +262,10 @@ export default function (eleventyConfig) {
       for (const r of list) {
         const key = r.url + "|" + r.title;
         const hit = out.find((x) => x.key === key);
-        if (hit) { hit.last = r.date; hit.times.add(r.time); continue; }
-        out.push({ ...r, key, first: r.date, last: r.date, times: new Set([r.time]) });
+        // A run over several days (Dec. 4–11) shows its whole span, not just its first day.
+        const last = r.end && r.end > r.date && !r.runsThrough ? r.end : r.date;
+        if (hit) { hit.last = [hit.last, last].sort().at(-1); hit.times.add(r.time); continue; }
+        out.push({ ...r, key, first: r.date, last, times: new Set([r.time]) });
       }
       return out.map((x) => ({
         ...x,
@@ -212,6 +286,15 @@ export default function (eleventyConfig) {
     const seen = new Set();
     return eventRows(api).filter((r) => (seen.has(r.url) ? false : seen.add(r.url)));
   });
+  // The same, as on the coming Friday, when its email is made (for /newsletter/this-week/), and
+  // with the events scheduled to be posted by then too (for /preview/email/).
+  const onePerEvent = (rows) => {
+    const seen = new Set();
+    return rows.filter((r) => (seen.has(r.url) ? false : seen.add(r.url)));
+  };
+  eleventyConfig.addCollection("issueEvents", (api) => onePerEvent(eventRows(api, issueFriday(todayET()))));
+  eleventyConfig.addCollection("previewIssueEvents", (api) =>
+    onePerEvent(eventRows(api, issueFriday(todayET()), scheduledItems(api, true))));
 
   eleventyConfig.addCollection("pastEvents", (api) => {
     const today = todayET();
@@ -280,11 +363,14 @@ export default function (eleventyConfig) {
   // articles plus those scheduled (not drafts) from src/_data/previewItems.js, whose links go to
   // their preview pages.
   // Scheduled (not draft) articles and announcements from src/_data/previewItems.js, shaped like
-  // collection items, with links to their preview pages.
+  // collection items, with links to their preview pages. Only those due by the coming Friday: a
+  // story already scheduled for a later issue (Christmas, say) mustn't lead or fill this Friday's
+  // previews. (Later ones stay on the Scheduled list on /preview/.)
   const scheduledItems = (api, wantAnn) => {
     const previewItems = (api.getAll()[0] && api.getAll()[0].data.previewItems) || [];
+    const upTo = issueFriday(todayET());
     return previewItems
-      .filter((p) => !!p.isAnn === wantAnn && p.status === "scheduled" && p.date)
+      .filter((p) => !!p.isAnn === wantAnn && p.status === "scheduled" && p.date && p.date <= upTo)
       .map((p) => ({ url: p.url, preview: true, data: { ...p.data, date: p.date, teaser: p.teaser, opening: p.opening, shareImage: p.shareImage, top_story: p.data.top_story === true } }));
   };
   eleventyConfig.addCollection("previewHomeStories", (api) => {
@@ -375,13 +461,14 @@ export default function (eleventyConfig) {
     const date = currentIssue(all);
     const start = addDays(date, -6);
     const inWeek = (i) => ymd(i.data.date) >= start && ymd(i.data.date) <= date;
-    const seen = new Set();
     return {
       date,
       news: all.filter((i) => i.data.section === "news" && inWeek(i)),
       features: all.filter((i) => i.data.section === "features" && inWeek(i)),
       announcements: announcements(api).filter(inWeek),
-      events: eventRows(api, date).filter((r) => (seen.has(r.url) ? false : seen.add(r.url))),
+      // Every row (a series has one per session): the email leaves out the ones already over,
+      // then shows each event once, at its next date.
+      events: eventRows(api, date),
     };
   });
 
@@ -466,9 +553,12 @@ export default function (eleventyConfig) {
     googleCalendarUrl({ title, start, end, time, location: place, url, weekdays })
   );
   eleventyConfig.addFilter("daysLabel", (v) => daysLabel(v));
+  // The sessions of a series that have a date. (One added without its date isn't shown yet; the
+  // Preview page lists it under "Please check".)
+  eleventyConfig.addFilter("datedSessions", (list) => (Array.isArray(list) ? list : []).filter((x) => x && ymd(x.date)));
   // "Saturday, Nov. 21, 2026" when all sessions share a day; otherwise "7 dates, Oct. 17–31, 2026".
   eleventyConfig.addFilter("sessionsWhen", (list) => {
-    const days = [...new Set((list || []).map((x) => ymd(x.date)).filter(Boolean))].sort();
+    const days = [...new Set((Array.isArray(list) ? list : []).map((x) => ymd(x && x.date)).filter(Boolean))].sort();
     if (!days.length) return "";
     if (days.length === 1) return formatDate(days[0], "weekday");
     return `${days.length} dates, ${formatRange(days[0], days.at(-1))}, ${days.at(-1).slice(0, 4)}`;
@@ -476,7 +566,7 @@ export default function (eleventyConfig) {
   // Sessions still to come (all of them, if the series is over).
   eleventyConfig.addFilter("upcomingSessions", (list) => {
     const today = todayET();
-    const all = Array.isArray(list) ? list : [];
+    const all = (Array.isArray(list) ? list : []).filter((x) => x && ymd(x.date));
     const next = all.filter((x) => ymd(x.date) >= today);
     return next.length ? next : all;
   });
@@ -486,7 +576,7 @@ export default function (eleventyConfig) {
       const url = siteUrl + i.url.replace(pathPrefix, "/");
       const where = (loc, town) => [loc, town && !/online/i.test(town) ? town : ""].filter(Boolean).join(", ");
       if (Array.isArray(d.sessions) && d.sessions.length) {
-        return d.sessions.map((s, n) => ({ uid: `${d.addressSlug || i.page.fileSlug}-${n + 1}@boxboroughnews.org`, title: s.title || d.title, start: s.date, time: s.time, location: where(s.location || d.location, s.town || d.town), url, description: d.title }));
+        return d.sessions.map((s, n) => (s ? { uid: `${d.addressSlug || i.page.fileSlug}-${n + 1}@boxboroughnews.org`, title: s.title || d.title, start: s.date, time: s.time, location: where(s.location || d.location, s.town || d.town), url, description: d.title } : null)).filter(Boolean);
       }
       return [{ uid: `${d.addressSlug || i.page.fileSlug}@boxboroughnews.org`, title: d.title, start: d.start_date, end: d.end_date, time: d.time, weekdays: d.weekdays, location: where(d.location, d.town), url, description: d.organizer ? "Organized by " + d.organizer : "" }];
     }))

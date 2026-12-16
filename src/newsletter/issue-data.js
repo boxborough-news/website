@@ -58,8 +58,16 @@ export function makeIssue(data, mode = "next") {
   // The coming week's events (the seven days from the issue date), Boxborough first.
   const weekEnd = addDays(week.end, 6);
   // For an issue that has already come out (an email made after Friday, e.g. on the weekend),
-  // events and meetings that are already over are left out.
-  const eventRows = latest ? latest.events.filter((r) => (r.end || r.date) >= todayET()) : collections.upcomingEvents;
+  // events and meetings that are already over are left out (before picking each event's next
+  // date, so a series whose first session has passed still shows its next one). The coming
+  // Friday's email lists events as on that Friday.
+  const onePerEvent = (rows) => {
+    const seen = new Set();
+    return rows.filter((r) => (seen.has(r.url) ? false : seen.add(r.url)));
+  };
+  const eventRows = latest
+    ? onePerEvent(latest.events.filter((r) => (r.end || r.date) >= todayET()))
+    : collections.issueEvents || collections.upcomingEvents;
   const thisWeekEvents = eventRows.filter((r) => r.sort <= weekEnd).map(toEvent);
   const isBox = (ev) => /boxborough/i.test(ev.town);
   const shownEvents = new Set(thisWeekEvents.map((ev) => ev.url));
@@ -92,7 +100,7 @@ export function makeIssue(data, mode = "next") {
     meetings: newsletter.include_townhall && townCalendar && townCalendar.ok
       ? latest
         ? (townCalendar.lastIssue === latest.date ? townCalendar.sinceIssue.filter((d) => d.date >= todayET()) : [])
-        : townCalendar.days.filter((d) => d.date <= addDays(week.end, 7))
+        : townCalendar.days.filter((d) => d.date >= week.end && d.date <= addDays(week.end, 7))
       : [],
     calendarLink: townCalendar ? townCalendar.link : "",
     agendas: townhall.agendas_link !== false && townhall.agendas_url ? agendasLink(townhall.agendas_url, week.end) : null,

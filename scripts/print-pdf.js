@@ -14,7 +14,8 @@ const prefix = new URL(process.env.SITE_URL || "http://x/").pathname.replace(/\/
 const types = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".svg": "image/svg+xml", ".woff2": "font/woff2" };
 
 const server = http.createServer((req, res) => {
-  let p = decodeURIComponent(new URL(req.url, "http://x").pathname);
+  let p = new URL(req.url, "http://x").pathname;
+  try { p = decodeURIComponent(p); } catch { return res.writeHead(400).end(); }
   if (prefix && p.startsWith(prefix)) p = p.slice(prefix.length) || "/";
   let file = path.join(SITE, p);
   if (!file.startsWith(SITE)) return res.writeHead(403).end();
@@ -52,8 +53,11 @@ async function main() {
   }
 }
 
+// A failure marks this step as failed in GitHub's list (so it's noticed), but the workflow carries
+// on (continue-on-error), so the website still publishes; the flyer's PDF links then say that
+// there's no PDF this time, and the flyer can be printed from the browser.
 main().catch((err) => {
   console.error(`::warning::Couldn't make the printable PDF: ${err.message}`);
   server.close();
-  process.exitCode = 0; // never stop the site from publishing
+  process.exitCode = 1;
 });

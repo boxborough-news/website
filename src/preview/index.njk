@@ -16,7 +16,7 @@ eleventyExcludeFromCollections: true
   <div class="prose">
     <p>This page shows everything saved in Pages CMS that isn't on the website yet, so you can check how it will look. Readers can't find this page: it isn't linked from the website or listed in search engines.</p>
     <p>See how these pages will look on the coming Friday, including everything scheduled for that day: <a href="/preview/home/">home page</a>, <a href="/preview/news/">News</a>, <a href="/preview/features/">Features</a>, <a href="/preview/notices/">Notices</a> and <a href="/preview/email/">the email</a>.</p>
-    <p>Printable flyer: <a href="/print/this-week/">this week's one-page summary</a> to post on bulletin boards (<a href="/print/this-week.pdf">PDF</a>). It always shows the issue that's on the website now, so it switches to the new issue at 6 a.m. Friday.</p>
+    <p>Printable flyer: <a href="/print/this-week/">this week's one-page summary</a> to post on bulletin boards (<a href="/print/this-week.pdf" data-needs-file="no PDF this time: open the flyer and use its Print button">PDF</a>). It always shows the issue that's on the website now, so it switches to the new issue at 6 a.m. Friday.</p>
   </div>
 
   <div class="site-updated">
@@ -36,23 +36,48 @@ eleventyExcludeFromCollections: true
       {%- if not seen %}{% set leads = (leads.push({ title: lead.data.title, url: lead.url, issue: hs.issue, flyer: lead.data.image }), leads) %}{% endif %}
     {%- endif %}
   {%- endfor %}
-  {%- if leads.length or previewChecks.oldLinks.length or previewChecks.clashes.length %}
+  {%- set pc = previewChecks %}
+  {%- if leads.length or pc.oldLinks.length or pc.clashes.length or pc.pages.length or pc.unreadable.length or pc.undated.length or pc.eventDates.length or pc.photos.length or townCalendar.problem %}
   <section class="import-report preview-checks" aria-labelledby="checks-head">
     <h2 class="label" id="checks-head">Please check</h2>
+    {%- if pc.unreadable.length %}
+    <p><strong>Can't be read, so not on the website.</strong> The settings at the top of these files (headline, date and so on) are damaged, so they're left off the website until they're fixed. The rest of the website still updates. Please tell Alex, who can repair them.</p>
+    <ul>{% for u in pc.unreadable %}<li>{{ u.file }} <span class="small">({{ u.problem }})</span></li>{% endfor %}</ul>
+    {%- endif %}
+    {%- if pc.undated.length %}
+    <p><strong>No publication date, so not on the website.</strong> Open each in Pages CMS, set its date, and save.</p>
+    <ul>{% for u in pc.undated %}<li>{{ u.title | smart }} <span class="small">({{ u.file }}{% if u.date %}; the date reads “{{ u.date }}”{% endif %})</span></li>{% endfor %}</ul>
+    {%- endif %}
+    {%- if pc.eventDates.length %}
+    <p><strong>Events without a date.</strong> These aren't listed on the Events page, on the home page or in calendars until the date is filled in. Open each in Pages CMS and fill in “Event: date (or first day)”, or the date of each session. (If the date isn't known yet, tick Draft until it is.)</p>
+    <ul>{% for e in pc.eventDates %}<li><a href="{{ e.url }}">{{ e.title | smart }}</a>{% if e.missing == "session" %}: {{ e.session | smart }} has no date{% else %}: no event date{% endif %}</li>{% endfor %}</ul>
+    {%- endif %}
+    {%- if pc.photos.length %}
+    <p><strong>Photos that can't be shown.</strong> A photo that was renamed or deleted in the photo library (Media) shows as a broken picture. Pick the photo again in Pages CMS (or upload it again). An iPhone photo in HEIC format needs to be saved as a JPG first.</p>
+    <ul>{% for p in pc.photos %}<li><a href="{{ p.url }}">{{ p.title | smart }}</a>: {% for x in p.photos %}<span class="small">{{ x.photo }} ({{ "not in the photo library" if x.problem == "missing" else "a kind of picture the website can't show" }})</span>{% if not loop.last %}, {% endif %}{% endfor %}</li>{% endfor %}</ul>
+    {%- endif %}
+    {%- if pc.pages.length %}
+    <p><strong>Page name already in use.</strong> The website already uses these pages' addresses for something else, so a number was added to the end. To give a page its own address, make a new page with a different title, copy the text across, and delete the old one.</p>
+    <ul>{% for p in pc.pages %}<li><a href="{{ p.url }}">{{ p.title | smart }}</a> <span class="small">(at {{ p.address }} instead of {{ p.wanted }})</span></li>{% endfor %}</ul>
+    {%- endif %}
     {%- for l in leads %}
     <p><strong>Top story without a photo:</strong> <a href="{{ l.url }}">{{ l.title | smart }}</a> ({{ l.issue | date("short") }} issue). {% if l.flyer %}Its only picture is a flyer, chart or logo, which isn't shown on the home page.{% else %}It has no picture.{% endif %} The top story should have a real photo: add one as its Main photo in Pages CMS (with "How to show the main image" set to Photo), or tick Top story on a different story that has one.</p>
     {%- endfor %}
-    {%- if previewChecks.oldLinks.length %}
+    {%- if pc.oldLinks.length %}
     <p><strong>Links to the old website that can't be updated automatically.</strong> These link to a story on the old site that the new site doesn't know. Open the story on the new site, copy its address from the browser, and use it for the link in Pages CMS.</p>
-    <ul>{% for o in previewChecks.oldLinks %}<li><a href="{{ o.url }}">{{ o.title | smart }}</a>: {% for l in o.links %}<span class="small">{{ l }}</span>{% if not loop.last %}, {% endif %}{% endfor %}</li>{% endfor %}</ul>
+    <ul>{% for o in pc.oldLinks %}<li><a href="{{ o.url }}">{{ o.title | smart }}</a>: {% for l in o.links %}<span class="small">{{ l }}</span>{% if not loop.last %}, {% endif %}{% endfor %}</li>{% endfor %}</ul>
     {%- endif %}
-    {%- if previewChecks.clashes.length %}
+    {%- if townCalendar.problem %}
+    <p><strong>Town meetings couldn't be updated.</strong> The town's calendar didn't load when the website was last updated ({{ townCalendar.problem }}), so the town meetings are missing from the website and from the email preview. Nothing needs fixing here: each update of the website tries again. Readers still get a link to <a href="{{ townCalendar.link }}">the town's own calendar</a>. If this lasts more than a day, please tell Alex.</p>
+    {%- endif %}
+    {%- if pc.clashes.length %}
     <p><strong>Same title as an earlier item.</strong> These have the same title as something already on the site, so their web address has a number added at the end. Nothing is broken, but a slightly different title (for example, with the month) makes them easier to tell apart.</p>
-    <ul>{% for c in previewChecks.clashes %}<li><a href="{{ c.url }}">{{ c.title | smart }}</a> <span class="small">({{ c.address }})</span></li>{% endfor %}</ul>
+    <ul>{% for c in pc.clashes %}<li><a href="{{ c.url }}">{{ c.title | smart }}</a> <span class="small">({{ c.address }})</span></li>{% endfor %}</ul>
     {%- endif %}
   </section>
   {%- endif %}
 
+  <p id="import-status-live" class="site-status-live" data-ran-at="{{ importReport.ran_at if importReport else '' }}" hidden></p>
   {%- if importReport and importReport.ran_at %}
   {%- set ir = importReport %}
   <section class="import-report" aria-labelledby="import-head">
@@ -63,7 +88,7 @@ eleventyExcludeFromCollections: true
     <ul>{% for p in ir.problems %}<li><strong>{{ p.title | smart }}</strong>: {{ p.message }}</li>{% endfor %}</ul>
     {%- endif %}
     {%- if ir.already and ir.already.length %}
-    <p class="small">Already on the site, so not imported again: {% for t in ir.already %}{{ t | smart }}{% if not loop.last %}; {% endif %}{% endfor %}. These were added another way (typed into Pages CMS) with the same headline or opening. To use the Doc's version instead, delete the existing article in Pages CMS and import again.</p>
+    <p class="small">Already on the site, so not imported again: {% for t in ir.already %}{{ t | smart }}{% if not loop.last %}; {% endif %}{% endfor %}. Each matches the story named in brackets, typed into Pages CMS for the same week (same headline, or the same opening paragraph), so it wasn't added twice. If it's really a different story, give its Doc a different headline (the bold first line) and import again. To use the Doc's version of the same story instead, delete the typed-in article in Pages CMS and import again.</p>
     {%- endif %}
     {%- if ir.kept.length %}
     <p class="small">Kept as edited: {% for t in ir.kept %}{{ t | smart }}{% if not loop.last %}; {% endif %}{% endfor %}. Changes made in Pages CMS are never overwritten. To bring in the Doc's latest text instead, delete the article in Pages CMS and import again.</p>
@@ -72,13 +97,17 @@ eleventyExcludeFromCollections: true
   {%- endif %}
 
   <h2 class="label">Scheduled</h2>
+  {%- set noAlt = [] %}
   {%- if scheduled.length %}
   <ul class="preview-list">
     {%- for p in scheduled %}
     <li><span class="preview-tag scheduled">Scheduled</span><a href="{{ p.url }}">{{ p.data.title | smart }}</a>
-      <span class="meta">{% if p.isAnn %}{{ "Event" if p.kind == "event" else "Community notice" }}{% else %}{{ (p.data.section | sectionInfo(sections)).name }}{% endif %} · Goes live {{ p.date | date("weekday") }}, 6 a.m.{% if p.data.top_story %} · Top story{% endif %}</span></li>
+      <span class="meta">{% if p.isAnn %}{{ "Event" if p.kind == "event" else "Community notice" }}{% else %}{{ (p.data.section | sectionInfo(sections)).name }}{% endif %} · Goes live {{ p.date | date("weekday") }}, 6 a.m.{% if p.data.top_story %} · Top story{% endif %}{% if p.data.image and not p.data.image_alt %} · No photo description{% set noAlt = (noAlt.push(p), noAlt) %}{% endif %}</span></li>
     {%- endfor %}
   </ul>
+  {%- if noAlt.length %}
+  <p class="small">“No photo description”: readers who use a screen reader hear a short description in place of the photo. Open the item in Pages CMS and fill in “Photo description for screen readers” (for a flyer, the event's name and date). It's optional, but it helps.</p>
+  {%- endif %}
   {%- else %}
   <p class="small">Nothing is scheduled right now.</p>
   {%- endif %}
@@ -94,4 +123,5 @@ eleventyExcludeFromCollections: true
   {%- else %}
   <p class="small">There are no drafts right now.</p>
   {%- endif %}
+<script>document.querySelectorAll("a[data-needs-file]").forEach(function (a) { fetch(a.href, { method: "HEAD", cache: "no-store" }).then(function (r) { if (!r.ok) throw 0; }).catch(function () { var s = document.createElement("span"); s.textContent = a.getAttribute("data-needs-file"); a.replaceWith(s); }); });</script>
 </article>

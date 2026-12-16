@@ -1,5 +1,9 @@
 # Pages CMS configuration: this file defines the forms editors see at app.pagescms.org.
 # Docs: https://pagescms.org/docs/configuration/
+#
+# Pages CMS keeps only the fields listed here when it saves a file. The story import's own notes
+# (import_source, import_hash) are therefore listed as hidden fields, so the import still knows a
+# story came from the tracker sheet after an editor changes it.
 
 media:
   input: src/media
@@ -104,11 +108,19 @@ content:
         label: Draft (hide from website)
         type: boolean
         description: "While ticked, the article is saved but not published."
+      - name: import_source
+        label: Imported from (filled in by the import; leave as is)
+        type: string
+        hidden: true
+      - name: import_hash
+        label: Import check (filled in by the import; leave as is)
+        type: string
+        hidden: true
       - name: body
         label: Article text
         type: rich-text
 
-  # ---------------------------------------------------- Events & community notices
+  # --------------------------------------------------- Archive of older articles
   - name: past-articles
     label: "Archive: older articles (by year and month)"
     type: collection
@@ -204,6 +216,14 @@ content:
         label: Draft (hide from website)
         type: boolean
         description: "While ticked, the article is saved but not published."
+      - name: import_source
+        label: Imported from (filled in by the import; leave as is)
+        type: string
+        hidden: true
+      - name: import_hash
+        label: Import check (filled in by the import; leave as is)
+        type: string
+        hidden: true
       - name: body
         label: Article text
         type: rich-text
@@ -370,6 +390,192 @@ content:
       - name: draft
         label: Draft (hide from website)
         type: boolean
+      - name: import_source
+        label: Imported from (filled in by the import; leave as is)
+        type: string
+        hidden: true
+      - name: import_hash
+        label: Import check (filled in by the import; leave as is)
+        type: string
+        hidden: true
+      - name: body
+        label: Details
+        type: rich-text
+
+  # ------------------------------------------- Archive of past events & notices
+  # Moved here each month by scripts/archive-old-articles.js: events whose last day, and notices
+  # whose "remove after" date, was more than two months ago. Same fields as Events & Notices; the
+  # website shows them exactly as before.
+  - name: past-announcements
+    label: "Archive: past events & notices (by year)"
+    type: collection
+    path: src/past-announcements
+    format: yaml-frontmatter
+    exclude: [past-announcements.11tydata.js]
+    subfolders: true
+    filename:
+      template: "{year}-{month}-{day}-{title}.md"
+      field: false
+    view:
+      fields: [title, type, start_date, date, draft]
+      primary: title
+      sort: [date, start_date, title]
+      search: [title, organizer]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: title
+        label: Title
+        type: string
+        required: true
+        description: "Name the event or announcement. Leave the date out of the title; it is shown separately."
+      - name: type
+        label: Kind
+        type: select
+        required: true
+        default: event
+        options:
+          values:
+            - name: event
+              label: Event (something people can attend on a date)
+            - name: notice
+              label: Community notice (news release, message or call for volunteers)
+      - name: date
+        label: Date posted
+        type: date
+        required: true
+        description: "When it appears on the site and which Friday email it goes in. Use the Friday of the issue."
+        options:
+          format: yyyy-MM-dd
+      - name: organizer
+        label: Submitted by (organization)
+        type: string
+        description: "Shown as 'Submitted by …'. For example: Sargent Memorial Library"
+      - name: start_date
+        label: "Event: date (or first day)"
+        type: date
+        default: ""
+        description: "Events stay listed until their last day has passed."
+        options:
+          format: yyyy-MM-dd
+      - name: end_date
+        label: "Event: last day (optional)"
+        type: date
+        default: ""
+        description: "Only for events that run several days, such as a show's run or a weekly market. Leave blank for one-day events. (Safari shows today's date in grey in an empty box; that isn't saved.)"
+        options:
+          format: yyyy-MM-dd
+      - name: weekdays
+        label: "Event: repeats on (optional)"
+        type: select
+        description: "For a run with a last day that happens on certain days each week, such as a Saturday market or a show Thursday to Sunday. The event is then listed on its next date."
+        options:
+          multiple: true
+          values:
+            - name: Mon
+              label: Monday
+            - name: Tue
+              label: Tuesday
+            - name: Wed
+              label: Wednesday
+            - name: Thu
+              label: Thursday
+            - name: Fri
+              label: Friday
+            - name: Sat
+              label: Saturday
+            - name: Sun
+              label: Sunday
+      - name: time
+        label: "Event: time (optional)"
+        type: string
+        description: "For example: 7 p.m. · 10:30 a.m.–noon · 3–6 p.m. Written this way, it also goes into calendar apps."
+      - name: location
+        label: "Event: place (optional)"
+        type: string
+        description: "For example: Sargent Memorial Library, 427 Massachusetts Ave."
+      - name: town
+        label: "Event: town"
+        type: string
+        description: "Boxborough, Acton, Concord … Used for the Boxborough / Nearby towns filter. Write 'Online' for virtual events."
+      - name: cost
+        label: "Event: cost (optional)"
+        type: string
+        description: "For example: Free · $10; children under 12 free"
+      - name: registration
+        label: "Event: registration (optional)"
+        type: string
+        description: "For example: Required; register online"
+      - name: sessions
+        label: "Event: sessions of a series (optional)"
+        type: object
+        list: true
+        description: "For a program series, add one entry per session. Each session is listed on its own date."
+        fields:
+          - name: date
+            label: Date
+            type: date
+            options:
+              format: yyyy-MM-dd
+          - name: time
+            label: Time
+            type: string
+          - name: title
+            label: Session title
+            type: string
+          - name: location
+            label: Place
+            type: string
+          - name: town
+            label: Town
+            type: string
+      - name: link
+        label: Link for more information (optional)
+        type: string
+        description: "The full web address. Readers can't click a QR code, so type the link here even if the flyer has one."
+      - name: expires
+        label: "Notice: remove after (optional)"
+        type: date
+        default: ""
+        description: "For notices with a deadline (a survey, an application). The notice leaves the Notices page after this date."
+        options:
+          format: yyyy-MM-dd
+      - name: summary
+        label: Summary (optional)
+        type: text
+        description: "One sentence for the weekly email. Leave blank to use the opening lines."
+      - name: image
+        label: Flyer or photo (optional)
+        type: image
+        description: "Shown below the details. Please also type the key details (date, place, link) in the text, since many readers can't read a flyer image."
+      - name: image_alt
+        label: Image description for screen readers
+        type: string
+      - name: image_fit
+        label: How to show the image
+        type: select
+        default: full
+        options:
+          values:
+            - name: photo
+              label: Photo
+            - name: full
+              label: Flyer, chart or logo (always shown whole)
+      - name: image_caption
+        label: Caption or credit (optional)
+        type: string
+      - name: draft
+        label: Draft (hide from website)
+        type: boolean
+      - name: import_source
+        label: Imported from (filled in by the import; leave as is)
+        type: string
+        hidden: true
+      - name: import_hash
+        label: Import check (filled in by the import; leave as is)
+        type: string
+        hidden: true
       - name: body
         label: Details
         type: rich-text
@@ -551,7 +757,7 @@ content:
       - name: url
         label: Website address
         type: string
-        description: "The full address, e.g. https://www.boxboroughnews.org. Links in the weekly email use this."
+        description: "The full address, e.g. https://www.boxboroughnews.org. (The website and the weekly email take their address from the SITE_URL setting in GitHub, so changing this has no effect. Leave it as is.)"
       - name: email
         label: Contact email
         type: string

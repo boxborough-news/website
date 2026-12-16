@@ -43,30 +43,41 @@ layout: layouts/base.njk
   </header>
 
   {%- if isEvent %}
+  {#- Sessions without a date, and an event saved without its date, aren't shown until a date is
+      added (the Preview page lists them under "Please check"). #}
+  {%- set dated = sessions | datedSessions %}
+  {%- set hasDate = dated.length or (start_date | ymd) %}
   <dl class="event-facts" data-pagefind-ignore>
+    {%- if hasDate %}
     <div><dt>When</dt><dd>
-      {%- if sessions and sessions.length %}{{ sessions | sessionsWhen }} (schedule below)
-      {%- elif weekdays and weekdays.length and end_date and (end_date | ymd) != (start_date | ymd) %}{{ weekdays | daysLabel }}, {{ start_date | date("short") }} to {{ end_date | date("long") }}{% if time %}<br>{{ time }}{% endif %}
-      {%- elif end_date and (end_date | ymd) != (start_date | ymd) %}{{ start_date | date("weekdayshort") }} to {{ end_date | date("weekday") }}{% if time %}<br>{{ time }}{% endif %}
+      {%- if dated.length %}{{ dated | sessionsWhen }} (schedule below)
+      {%- elif weekdays and weekdays.length and (end_date | ymd) and (end_date | ymd) != (start_date | ymd) %}{{ weekdays | daysLabel }}, {{ start_date | date("short") }} to {{ end_date | date("long") }}{% if time %}<br>{{ time }}{% endif %}
+      {%- elif (end_date | ymd) and (end_date | ymd) != (start_date | ymd) %}{{ start_date | date("weekdayshort") }} to {{ end_date | date("weekday") }}{% if time %}<br>{{ time }}{% endif %}
       {%- else %}{{ start_date | date("weekday") }}{% if time %}, {{ time }}{% endif %}{% endif %}
     </dd></div>
+    {%- elif time %}
+    <div><dt>When</dt><dd>{{ time }}</dd></div>
+    {%- endif %}
     {%- if place %}<div><dt>Where</dt><dd>{{ place }}{% if not ("online" in (place | lower)) %} · <a href="{{ place | mapsUrl }}">Map</a>{% endif %}</dd></div>{% endif %}
     {%- if cost %}<div><dt>Cost</dt><dd>{{ cost }}</dd></div>{% endif %}
     {%- if registration %}<div><dt>Registration</dt><dd>{{ registration }}</dd></div>{% endif %}
     {%- if link %}<div><dt>More info</dt><dd><a href="{{ link }}">{{ link | replace("https://", "") | replace("http://", "") | replace("www.", "") | truncate(44) }}</a></dd></div>{% endif %}
-    {%- if not preview %}<div class="event-facts-cal"><dt>Calendar</dt><dd><a href="{{ page.url }}event.ics">Add to Apple or Outlook calendar</a> · <a href="{{ title | gcal(start_date, end_date, time, place, page.url | absolute, weekdays) }}">Add to Google Calendar</a></dd></div>{% endif %}
+    {#- A series' Google Calendar links are with each session below (one link for the whole series
+        would give a single all-day span, without the sessions' own times). #}
+    {%- if not preview and hasDate %}<div class="event-facts-cal"><dt>Calendar</dt><dd><a href="{{ page.url }}event.ics">Add to Apple or Outlook calendar</a>{% if (start_date | ymd) and not dated.length %} · <a href="{{ title | gcal(start_date, end_date, time, place, page.url | absolute, weekdays) }}">Add to Google Calendar</a>{% endif %}</dd></div>{% endif %}
   </dl>
-  {%- if sessions and sessions.length %}
+  {%- if dated.length %}
   <section class="sessions" aria-labelledby="schedule">
     <h2 class="label" id="schedule">Schedule</h2>
     <ul class="event-list">
-      {%- set shownSessions = sessions | upcomingSessions %}
+      {%- set shownSessions = dated | upcomingSessions %}
       {%- for s in shownSessions %}
       <li><span class="datebadge" aria-hidden="true"><span>{{ s.date | date("monthshort") }}</span><strong>{{ s.date | date("daynum") }}</strong></span>
-        <span class="event-text"><strong class="session-title">{{ s.title | smart }}</strong><span class="meta">{{ s.date | date("eventday") }}{% if s.time %} · {{ s.time }}{% endif %}{% if s.location %} · {{ s.location }}{% endif %}{% if s.town and not (s.location and (s.town in s.location)) %}, {{ s.town }}{% endif %}</span></span></li>
+        {%- set sPlace = [s.location or location, (s.town or town) if not ((s.location or location) and ((s.town or town) in (s.location or location))) else ""] | select | join(", ") %}
+        <span class="event-text"><strong class="session-title">{{ s.title | smart }}</strong><span class="meta">{{ s.date | date("eventday") }}{% if s.time %} · {{ s.time }}{% endif %}{% if s.location %} · {{ s.location }}{% endif %}{% if s.town and not (s.location and (s.town in s.location)) %}, {{ s.town }}{% endif %}{% if not preview %} · <a href="{{ ((title + ": " + s.title) if s.title and s.title != title else title) | gcal(s.date, "", s.time, sPlace, page.url | absolute) }}">Google Calendar</a>{% endif %}</span></span></li>
       {%- endfor %}
     </ul>
-    {%- if shownSessions.length < sessions.length %}<p class="small">Earlier sessions are not shown.</p>{% endif %}
+    {%- if shownSessions.length < dated.length %}<p class="small">Earlier sessions are not shown.</p>{% endif %}
   </section>
   {%- endif %}
   {%- elif isAnn and link %}

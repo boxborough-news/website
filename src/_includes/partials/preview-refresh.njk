@@ -31,29 +31,53 @@
     return t.replace(/\s?AM$/i, " a.m.").replace(/\s?PM$/i, " p.m.").replace(/:00 /, " ");
   }
   var nextRunCheck = 0;
+  // The import's own status line on /preview/: the summary there is from the last import that
+  // finished, so a running or failed import is mentioned next to it.
+  var importStatus = document.getElementById("import-status-live");
+  function show(el, msg, cls) {
+    if (!el) return;
+    el.textContent = msg;
+    el.className = "site-status-live " + cls;
+    el.hidden = !msg;
+  }
+  function minutesAgo(run) {
+    var mins = Math.max(0, Math.round((Date.now() - new Date(run.run_started_at || run.created_at)) / 60000));
+    return mins < 1 ? "less than a minute" : mins === 1 ? "1 minute" : mins + " minutes";
+  }
   function checkRuns() {
     if (!status || Date.now() < nextRunCheck || document.visibilityState !== "visible") return;
     nextRunCheck = Date.now() + 5 * 60 * 1000;
-    fetch("https://api.github.com/repos/" + REPO + "/actions/workflows/publish.yml/runs?per_page=6", { cache: "no-store" })
+    // One request for all of the website's jobs (GitHub allows 60 an hour from one address).
+    fetch("https://api.github.com/repos/" + REPO + "/actions/runs?per_page=30", { cache: "no-store" })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) {
         if (!j || !j.workflow_runs) return;
-        var runs = j.workflow_runs;
-        var running = runs.filter(function (r) { return r.status !== "completed"; })[0];
-        var done = runs.filter(function (r) { return r.status === "completed" && r.conclusion !== "cancelled" && r.conclusion !== "skipped"; })[0];
+        var publish = j.workflow_runs.filter(function (r) { return r.name === "Publish website"; });
+        var running = publish.filter(function (r) { return r.status !== "completed"; })[0];
+        var done = publish.filter(function (r) { return r.status === "completed" && r.conclusion !== "cancelled" && r.conclusion !== "skipped"; })[0];
         var msg = "", cls = "";
         if (running) {
-          var mins = Math.max(0, Math.round((Date.now() - new Date(running.run_started_at || running.created_at)) / 60000));
-          msg = "The website is updating now (started " + (mins < 1 ? "less than a minute" : mins === 1 ? "1 minute" : mins + " minutes") + " ago). This page will reload by itself when the update is live, usually within 5 to 10 minutes.";
+          msg = "The website is updating now (started " + minutesAgo(running) + " ago). This page will reload by itself when the update is live, usually within 5 to 10 minutes.";
           cls = "is-updating";
           nextRunCheck = Date.now() + 90 * 1000;
         } else if (done && done.conclusion === "failure") {
           msg = "The last website update, at " + timeText(done.created_at) + ", didn't work, so recent changes aren't on the website yet. Nothing you saved is lost. Please tell Alex.";
           cls = "is-failed";
         }
-        status.textContent = msg;
-        status.className = "site-status-live " + cls;
-        status.hidden = !msg;
+        show(status, msg, cls);
+
+        var lastImport = j.workflow_runs.filter(function (r) { return r.name === "Import stories from the tracker sheet"; })[0];
+        var reportTime = importStatus ? Date.parse(importStatus.getAttribute("data-ran-at") || "") || 0 : 0;
+        msg = ""; cls = "";
+        if (lastImport && lastImport.status !== "completed") {
+          msg = "An import from the tracker sheet is running now (started " + minutesAgo(lastImport) + " ago). The summary below is from the import before; this page reloads by itself with the new one, usually within 10 minutes.";
+          cls = "is-updating";
+          nextRunCheck = Date.now() + 90 * 1000;
+        } else if (lastImport && lastImport.conclusion === "failure" && Date.parse(lastImport.created_at) > reportTime) {
+          msg = "The import from the tracker sheet at " + timeText(lastImport.created_at) + " didn't finish, so nothing new came in, and the summary below is from an earlier import. Click Import again in a few minutes; if it doesn't work again, please tell Alex.";
+          cls = "is-failed";
+        }
+        show(importStatus, msg, cls);
       })
       .catch(function () {});
   }

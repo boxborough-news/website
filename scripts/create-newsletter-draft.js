@@ -7,14 +7,23 @@
 //   --dry-run                      print what would be sent without contacting Kit
 //   NEWSLETTER_TEST=1              make a test draft ("TEST – …") from the most recent published
 //                                  issue instead of the coming Friday's (for trying it out)
-//   SCHEDULED_RUN=1                the automatic Friday run (after 6 a.m.): the issue that has just gone live.
-// Run by hand (the Pages CMS button), it makes the draft for the coming Friday if anything for
-// it is already live (a mid-week story); otherwise, from Friday through Tuesday, for the issue
-// on the home page, so stories added or fixed late (Friday evening, the weekend) go into that
-// Friday's email. Later in the week, with nothing live for the coming Friday, it makes no draft:
-// that Friday's draft is made automatically once the issue goes live at 6 a.m.
+//   SCHEDULED_RUN=1                the automatic Friday run (after 6 a.m.): the issue that has just gone
+//                                  live. It waits until at least one of the issue's stories is live (an
+//                                  event or notice alone doesn't make a draft), so stories imported later
+//                                  on Friday morning aren't missed; each update of the website tries again.
+// Run by hand (the Pages CMS button): from Friday (once the issue is live at 6 a.m.) through
+// Tuesday, it makes the draft for the issue on the home page, so stories added or fixed late
+// (Friday evening, the weekend) go into that Friday's email. On Wednesday and Thursday (and early
+// Friday), it makes the draft for the coming Friday if a story for it is already live (a mid-week
+// story; an event or notice alone doesn't count); otherwise it makes no draft: that Friday's draft
+// is made automatically once the issue goes live at 6 a.m.
+//
+// An issue's email in Kit is recognized by its description ("Weekly newsletter for 2026-12-18 …"),
+// which editors don't see or change, or else by its subject when that includes the date. Once an
+// issue's email has been sent (or scheduled) in Kit, no further draft is made for it.
 import fs from "node:fs";
-import { todayET, addDays } from "../lib/content.js";
+import { todayET, addDays, formatDate, GO_LIVE_HOUR, siteAddress } from "../lib/content.js";
+import { bostonTime } from "../lib/go-live.js";
 
 const API = process.env.KIT_API_BASE || "https://api.kit.com/v4";
 const KEY = process.env.KIT_API_KEY;
@@ -30,12 +39,23 @@ function report(lines) {
 const TEST = Boolean(process.env.NEWSLETTER_TEST);
 const SCHEDULED = Boolean(process.env.SCHEDULED_RUN);
 const readJson = (p) => (fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, "utf8")) : { count: 0 });
+// The articles in an issue (older copies of the file have only "count", which includes events).
+const storiesIn = (j) => (typeof j.stories === "number" ? j.stories : j.count || 0);
 let useLatest = TEST;
 if (!TEST && !SCHEDULED) {
   const coming = readJson("_site/newsletter/this-week.json");
   const latest = readJson("_site/newsletter/latest.json");
   const today = todayET();
-  useLatest = !coming.count && latest.count && latest.issueDate && latest.issueDate >= addDays(today, -4) && latest.issueDate <= today;
+  const latestIsRecent = latest.count && latest.issueDate && latest.issueDate >= addDays(today, -4) && latest.issueDate <= today;
+  if (latestIsRecent) useLatest = true;
+  else if (storiesIn(coming)) useLatest = false;
+  else {
+    report([
+      "## No email draft made",
+      `No story for the ${coming.issueDate ? formatDate(coming.issueDate, "long") : "coming"} issue is on the website yet, so there's nothing to put in its email. Its draft is made automatically once the issue goes live at 6 a.m. that Friday.`,
+    ]);
+    process.exit(0);
+  }
 }
 const issuePath = useLatest ? "_site/newsletter/latest.json" : "_site/newsletter/this-week.json";
 if (!fs.existsSync(issuePath)) {
@@ -45,7 +65,7 @@ if (!fs.existsSync(issuePath)) {
 const issue = JSON.parse(fs.readFileSync(issuePath, "utf8"));
 const settings = JSON.parse(fs.readFileSync("src/_data/newsletter.json", "utf8"));
 const site = JSON.parse(fs.readFileSync("src/_data/site.json", "utf8"));
-const previewUrl = (process.env.SITE_URL || site.url).replace(/\/$/, "") + (useLatest ? "/newsletter/latest/" : "/newsletter/this-week/");
+const previewUrl = siteAddress(process.env.SITE_URL || site.url) + (useLatest ? "/newsletter/latest/" : "/newsletter/this-week/");
 
 if (!issue.count && TEST) {
   report(["## No test draft", "There is no published issue yet to make a test draft from."]);
@@ -56,6 +76,17 @@ if (!issue.count) {
     "## No newsletter draft this week",
     `Nothing was published in the 7 days up to ${issue.issueDate}, so no draft was created.`,
     ...(SCHEDULED || TEST ? [] : [`(This Friday's draft is made automatically as soon as the issue goes live at 6 a.m.)`]),
+  ]);
+  process.exit(0);
+}
+// Friday morning with only events or notices live so far (the stories may be imported later that
+// morning): no draft yet, so the real one isn't left half-empty. Each later update of the website
+// that day tries again; the button makes one for an issue that really has no stories.
+if (SCHEDULED && !storiesIn(issue)) {
+  report([
+    "## No email draft yet",
+    `None of the ${formatDate(issue.issueDate, "long")} issue's stories is on the website yet (only events or notices), so no draft was made. ` +
+      `It's made automatically when the first story goes live. If this issue has no stories, click “Create this week's email draft now” in Pages CMS.`,
   ]);
   process.exit(0);
 }
@@ -88,12 +119,19 @@ if (!KEY) {
   process.exit(0);
 }
 
+// Each request to Kit gets 30 seconds.
 async function kit(method, path, body) {
-  const res = await fetch(API + path, {
-    method,
-    headers: { "Content-Type": "application/json", Accept: "application/json", "X-Kit-Api-Key": KEY },
-    body: body ? JSON.stringify(body) : undefined,
-  });
+  let res;
+  try {
+    res = await fetch(API + path, {
+      method,
+      headers: { "Content-Type": "application/json", Accept: "application/json", "X-Kit-Api-Key": KEY },
+      body: body ? JSON.stringify(body) : undefined,
+      signal: AbortSignal.timeout(30000),
+    });
+  } catch (err) {
+    throw new Error(/timeout|abort/i.test(err.name) ? "Kit didn't answer within 30 seconds" : `couldn't reach Kit (${err.message})`);
+  }
   const text = await res.text();
   let json;
   try { json = JSON.parse(text); } catch { json = { raw: text }; }
@@ -105,31 +143,67 @@ async function kit(method, path, body) {
 }
 
 try {
-  // If a draft with the same subject already exists (e.g. the button was pressed twice), update it.
-  let existing = null;
-  let sent = false;
+  // This issue's emails already in Kit: drafts, and any sent (or scheduled to send).
+  let drafts = [];
+  let sent = [];
   try {
-    const list = await kit("GET", "/broadcasts?per_page=50");
-    const same = (list.broadcasts || []).filter((b) => b.subject === payload.subject);
-    existing = same.find((b) => !b.send_at) || null;
-    sent = same.some((b) => b.send_at);
+    // All of Kit's emails, page by page (a page holds up to 1,000), trying each page twice.
+    const all = [];
+    let after = "";
+    for (let page = 0; page < 20; page++) {
+      let list;
+      try {
+        list = await kit("GET", `/broadcasts?per_page=1000${after ? `&after=${encodeURIComponent(after)}` : ""}`);
+      } catch {
+        await new Promise((r) => setTimeout(r, 5000));
+        list = await kit("GET", `/broadcasts?per_page=1000${after ? `&after=${encodeURIComponent(after)}` : ""}`);
+      }
+      all.push(...(list.broadcasts || []));
+      after = list.pagination && list.pagination.has_next_page ? list.pagination.end_cursor : "";
+      if (!after) break;
+    }
+    const subjectHasDate = issue.subject.includes(formatDate(issue.issueDate, "long"));
+    const forThisIssue = (b) =>
+      TEST
+        ? b.subject === payload.subject
+        : String(b.description || "").startsWith(`Weekly newsletter for ${issue.issueDate}`) || (subjectHasDate && b.subject === payload.subject);
+    // A draft has no send time (and, where Kit says, the status "draft").
+    const isDraft = (b) => (b.status ? b.status === "draft" : !b.send_at);
+    const mine = all.filter(forThisIssue);
+    drafts = mine.filter(isDraft);
+    sent = mine.filter((b) => !isDraft(b));
   } catch (err) {
-    console.warn("Could not list existing broadcasts, will create a new draft:", err.message);
+    // Without the list, a new draft could be a second copy of one already there, so none is made.
+    // (The automatic Friday run is started again by each later update of the website that day.)
+    report(["## No email draft yet", `Kit didn't list its emails (${err.message}), so no draft was made this time, to avoid making a second copy. ` +
+      (SCHEDULED ? "The next website update today tries again; or use “Create this week's email draft now” in Pages CMS." : "Try “Create this week's email draft now” again in a few minutes.")]);
+    process.exit(1);
   }
-  // The automatic Friday run (started after every Friday update of the website) leaves an
-  // existing draft alone, so it never overwrites changes an editor has made in Kit, and makes no
-  // second draft once this Friday's email has been sent. (The Pages CMS button still refreshes it.)
-  if (SCHEDULED && (existing || sent)) {
-    report([`## Email already in Kit`, `**${payload.subject}** was already ${sent ? "sent" : "created"}; it was left as is.`]);
+  // Once this issue's email has been sent (or scheduled), no second copy is made.
+  if (sent.length && !TEST) {
+    report([`## Email already in Kit`, `The email for the ${formatDate(issue.issueDate, "long")} issue (**${sent[0].subject}**) has already been sent or scheduled in Kit, so no new draft was made.`]);
     process.exit(0);
+  }
+  const existing = drafts[0] || null;
+  // The automatic Friday run (started after every Friday update of the website) leaves a draft
+  // made since the issue went live alone, so it never overwrites changes an editor has made in
+  // Kit. A draft made before then (with the button, for a mid-week story) lacks the issue's other
+  // stories, so it's brought up to date. (The Pages CMS button always refreshes the draft.)
+  if (SCHEDULED && existing) {
+    const madeBeforeIssue = existing.created_at && new Date(existing.created_at) < bostonTime(issue.issueDate, GO_LIVE_HOUR);
+    if (!madeBeforeIssue) {
+      report([`## Email already in Kit`, `**${existing.subject}** was already created; it was left as is.`]);
+      process.exit(0);
+    }
   }
   const result = existing
     ? await kit("PUT", `/broadcasts/${existing.id}`, payload)
     : await kit("POST", "/broadcasts", payload);
   const id = result.broadcast?.id ?? existing?.id;
+  if (!id) throw new Error("Kit didn't confirm that it saved the draft. Look in Kit's Broadcasts list before trying again, so you don't end up with two drafts");
   report([
     `## Newsletter draft ${existing ? "updated" : "created"} in Kit`,
-    `**${issue.subject}**. ${issue.count} stories. Draft #${id}.`,
+    `**${issue.subject}**. ${storiesIn(issue)} ${storiesIn(issue) === 1 ? "story" : "stories"}. Draft #${id}.`,
     "",
     "Next: log in to Kit, click **Broadcasts** in the menu on the left, find the draft, check it, and click **Send**.",
     `Web preview: ${previewUrl}`,

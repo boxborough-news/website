@@ -35,32 +35,50 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    # A normal update takes a few minutes (up to about 15 when every photo has to be resized). The
+    # limit stops a stuck run from holding up the next update, such as the 6:02 a.m. go-live.
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
+      # Installs the packages; tried again after 30 seconds if a download fails.
+      - run: npm ci || (sleep 30 && npm ci)
       - name: Reuse resized photos from earlier builds
         uses: actions/cache@v4
         with:
           path: _site/img
           key: img-${{ hashFiles('src/media/**') }}
           restore-keys: img-
-      - run: npm run build
+      - name: Build the website
+        run: npx eleventy --quiet
         env:
           SITE_URL: ${{ vars.SITE_URL }}
+      # The index for the website's Search page. If it has trouble, the website still publishes
+      # (stories go live on time); only Search waits for the next update.
+      - name: Make the search index
+        run: npx pagefind --site _site --silent
+        continue-on-error: true
+        timeout-minutes: 10
+      # Resized photos are kept between runs (above), including old versions of photos that were
+      # replaced or deleted. Only those some page still uses are published.
+      - name: Leave out resized photos no page uses any more
+        run: node scripts/prune-unused-images.js
+        continue-on-error: true
       # PDF copy of the printable weekly flyer (src/print/), made with the Chrome already on GitHub's
       # machines. If this step has trouble, the site still publishes without a fresh PDF.
       - name: Make the printable weekly flyer PDF
         run: node scripts/print-pdf.js
         continue-on-error: true
+        timeout-minutes: 5
         env:
           SITE_URL: ${{ vars.SITE_URL }}
       - name: Start the go-live timer if something is due within 30 hours
         run: node scripts/start-go-live-timer.js
         continue-on-error: true
+        timeout-minutes: 5
         env:
           GH_TOKEN: ${{ github.token }}
       - uses: actions/upload-pages-artifact@v3
@@ -70,6 +88,7 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -82,6 +101,9 @@ jobs:
   friday-email:
     needs: deploy
     runs-on: ubuntu-latest
+    # A problem starting the email job doesn't mark the website update as failed (the site is live).
+    continue-on-error: true
+    timeout-minutes: 10
     steps:
       - name: Start the weekly email draft on Friday mornings
         env:
@@ -89,7 +111,11 @@ jobs:
           REPO: ${{ github.repository }}
         run: |
           if [ "$(TZ=America/New_York date +%u)" = 5 ] && [ "$(TZ=America/New_York date +%-H)" -ge 6 ]; then
-            gh workflow run newsletter.yml --repo "$REPO" --ref main -f scheduled=true
+            for i in 1 2 3 4 5; do
+              gh workflow run newsletter.yml --repo "$REPO" --ref main -f scheduled=true && exit 0
+              sleep $((i * 20))
+            done
+            exit 1
           else
             echo "Not Friday morning or later in Boston; no email draft."
           fi

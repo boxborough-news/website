@@ -349,6 +349,9 @@ main.wrap { padding-top: 28px; padding-bottom: 64px; min-height: 60vh; }
 .event-facts-cal { padding-top: 10px; border-top: 1px solid #d5d7e6; font-size: 15px; }
 @media (max-width: 560px) { .event-facts div { grid-template-columns: 1fr; gap: 2px; } }
 .sessions { margin: 0 0 30px; }
+/* A session's own "Google Calendar" link, in its line of details (not styled as a title). */
+.event-list .meta a { display: inline; font-size: inherit; font-weight: inherit; line-height: inherit; color: inherit; text-decoration: underline; }
+.event-list .meta a:hover { color: var(--red); }
 .notice-link { font-family: var(--sans); font-size: 16px; margin: 0 0 24px; }
 
 .prose { font-size: 20px; line-height: 1.62; color: var(--text); }
@@ -621,6 +624,8 @@ main.wrap { padding-top: 28px; padding-bottom: 64px; min-height: 60vh; }
 .site-status-live { font-weight: 700; padding: 6px 10px; border-radius: 3px; }
 .site-status-live.is-updating { background: #fff4d6; }
 .site-status-live.is-failed { background: #fbe3e5; color: var(--red-dark); }
+/* The import's own status line, just above its summary on /preview/. */
+#import-status-live { font-family: var(--sans); font-size: 16px; margin: 0 0 12px; }
 .preview-checks { border-left: 4px solid var(--red); }
 .preview-checks .small { word-break: break-all; }
 .preview-warning { color: var(--red-dark); }

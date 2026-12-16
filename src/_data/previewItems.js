@@ -22,6 +22,7 @@ export default async function () {
     ...mdFiles("src/articles").map((file) => ({ file, isAnn: false })),
     ...mdFiles("src/past-articles").map((file) => ({ file, isAnn: false })),
     ...mdFiles("src/announcements").map((file) => ({ file, isAnn: true })),
+    ...mdFiles("src/past-announcements").map((file) => ({ file, isAnn: true })),
   ];
   const items = [];
   for (const { file, isAnn } of files) {

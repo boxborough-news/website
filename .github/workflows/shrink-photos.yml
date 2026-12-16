@@ -19,13 +19,15 @@ concurrency:
 jobs:
   shrink:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
+      # Installs the packages; tried again after 30 seconds if a download fails.
+      - run: npm ci || (sleep 30 && npm ci)
       - run: node scripts/shrink-photos.js src/media
       - name: Save the smaller photos
         run: |
@@ -34,6 +36,11 @@ jobs:
             git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
             git add src/media
             git commit -m "Shrink uploaded photos"
-            git pull --rebase
-            git push
+            # Try again if an editor's save in Pages CMS lands at the same moment.
+            for i in 1 2 3; do
+              git pull --rebase && git push && break
+              git rebase --abort 2>/dev/null || true
+              if [ "$i" = 3 ]; then exit 1; fi
+              sleep $((i * 10))
+            done
           fi

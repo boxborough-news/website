@@ -4,7 +4,7 @@
 #
 # Started automatically by "Publish website" (scripts/start-go-live-timer.js) whenever something
 # is due within 30 hours; there's nothing to do by hand. A run can last at most 6 hours, so a
-# longer wait is done in parts: each part waits up to 5 hours 40 minutes, then starts the next.
+# longer wait is done in parts: each part waits up to 5 hours 35 minutes, then starts the next.
 # Only one timer waits at a time: starting a new one stops the old one (shown as "cancelled",
 # which is normal).
 name: Go-live timer
@@ -35,21 +35,31 @@ jobs:
           REPO: ${{ github.repository }}
           AT: ${{ inputs.at }}
         run: |
+          # Starting a workflow can fail on a rare hiccup at GitHub, so each start is tried a few
+          # times (a missed start would leave the stories waiting for the next daily update).
+          start() {
+            for i in 1 2 3 4 5; do
+              gh workflow run "$1" --repo "$REPO" --ref main "${@:2}" && return 0
+              echo "Couldn't start $1; trying again in $((i * 20)) seconds."
+              sleep $((i * 20))
+            done
+            return 1
+          }
           if ! [[ "$AT" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$ ]]; then
             echo "Not a time: $AT"; exit 1
           fi
           target=$(date -u -d "$AT" +%s)
           wait=$(( target - $(date -u +%s) ))
-          part=$(( 5 * 3600 + 40 * 60 ))
+          part=$(( 5 * 3600 + 35 * 60 ))
           if [ "$wait" -gt "$part" ]; then
             echo "Waiting $(( part / 60 )) minutes, then handing over to a new timer for $AT."
             sleep "$part"
-            gh workflow run go-live-timer.yml --repo "$REPO" --ref main -f at="$AT"
-            exit 0
+            start go-live-timer.yml -f at="$AT"
+            exit $?
           fi
           if [ "$wait" -gt 0 ]; then
             echo "Waiting $(( wait / 60 )) minutes, until $AT."
             sleep "$wait"
           fi
           echo "Updating the website now."
-          gh workflow run publish.yml --repo "$REPO" --ref main
+          start publish.yml

@@ -5,7 +5,7 @@
 // For testing without internet access: TOWN_ICS_FILE=tools/sample-town-calendar.ics
 import fs from "node:fs";
 import ical from "node-ical";
-import { todayET, addDays, issueFriday, TIMEZONE } from "../../lib/content.js";
+import { todayET, addDays, currentIssueFriday, TIMEZONE } from "../../lib/content.js";
 
 const DAYS_AHEAD = 13; // today plus the next 13 days
 const MAX_EVENTS = 14;
@@ -119,8 +119,10 @@ async function loadText(url) {
   const timer = setTimeout(() => controller.abort(), 20000);
   try {
     const res = await fetch(url, { signal: controller.signal, headers: { "User-Agent": "BoxboroughNewsWebsite/1.0" } });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    if (!res.ok) throw new Error(`the town's website answered "HTTP ${res.status}"`);
     return await res.text();
+  } catch (err) {
+    throw err.name === "AbortError" ? new Error("the town's website didn't answer within 20 seconds") : err;
   } finally {
     clearTimeout(timer);
   }
@@ -134,46 +136,65 @@ export default async function () {
 
   let data;
   try {
-    data = ical.sync.parseICS(await loadText(url));
+    const text = await loadText(url);
+    // A maintenance or error page would read as a calendar with no meetings: a "quiet week".
+    if (!/BEGIN:VCALENDAR/i.test(text)) throw new Error("the town's calendar address sent something other than a calendar, perhaps a maintenance page");
+    data = ical.sync.parseICS(text);
   } catch (err) {
     console.warn(`[townCalendar] Could not read the town calendar (${err.message}). The meetings list will be left out of this build.`);
-    return empty;
+    // Shown on /preview/ under "Please check".
+    return { ...empty, problem: err.message };
   }
 
   const today = todayET();
   // Also read back to the most recent Friday, so the sample of the latest email (sent that
   // Friday) can list the meetings it showed.
-  const lastIssue = issueFriday(today) > today ? addDays(issueFriday(today), -7) : today;
+  const lastIssue = currentIssueFriday();
   const first = lastIssue < today ? lastIssue : today;
   const last = addDays(today, DAYS_AHEAD);
   const from = new Date(first + "T00:00:00-05:00");
   const to = new Date(addDays(last, 1) + "T06:00:00Z");
   const events = [];
 
+  // The feed is typed by many hands at Town Hall: one meeting with a garbled date or time is left
+  // out (with a note in the build log), never allowed to stop the whole website from building.
+  const isTime = (d) => d instanceof Date && !isNaN(d);
   for (const ev of Object.values(data)) {
-    if (!ev || ev.type !== "VEVENT" || !ev.start) continue;
-    if (ev.status && String(ev.status).toUpperCase() === "CANCELLED") continue;
-    const duration = ev.end ? ev.end - ev.start : 0;
-    let starts = [ev.start];
-    if (ev.rrule) {
-      try {
-        starts = ev.rrule.between(from, to, true);
-      } catch {
-        starts = [ev.start];
+    try {
+      if (!ev || ev.type !== "VEVENT" || !isTime(ev.start)) continue;
+      if (ev.status && String(ev.status).toUpperCase() === "CANCELLED") continue;
+      const duration = isTime(ev.end) ? ev.end - ev.start : 0;
+      let instances = [{ start: ev.start, end: duration ? ev.end : null, ev }];
+      if (ev.rrule) {
+        try {
+          // A repeating meeting: node-ical's own expansion leaves out the dates the town cancelled
+          // (EXDATE), uses the new time or place of a meeting that was moved (RECURRENCE-ID), and
+          // keeps the Boston clock time across daylight-saving changes.
+          instances = ical
+            .expandRecurringEvent(ev, { from, to })
+            .map((x) => ({ start: x.start, end: isTime(x.end) && x.end > x.start ? x.end : null, ev: x.event || ev }));
+        } catch {
+          try {
+            instances = ev.rrule.between(from, to, true).map((start) => ({ start, end: duration ? new Date(start.getTime() + duration) : null, ev }));
+          } catch { /* just its first date */ }
+        }
       }
-    }
-    for (const start of starts) {
-      const end = duration ? new Date(start.getTime() + duration) : null;
-      const ymd = ev.datetype === "date" ? etParts(new Date(start.getTime() + 12 * 3600e3)).ymd : etParts(start).ymd;
-      if (ymd < first || ymd > last) continue;
-      events.push({
-        date: ymd,
-        sort: ev.datetype === "date" ? ymd + "T00" : start.toISOString(),
-        time: timeLabel(ev, start, end),
-        title: cleanTitle(ev.summary),
-        location: cleanLocation(ev.location),
-        closure: isClosure(plainText(ev.summary)),
-      });
+      for (const { start, end, ev: one } of instances) {
+        if (!isTime(start)) continue;
+        if (one.status && String(one.status).toUpperCase() === "CANCELLED") continue;
+        const ymd = one.datetype === "date" ? etParts(new Date(start.getTime() + 12 * 3600e3)).ymd : etParts(start).ymd;
+        if (ymd < first || ymd > last) continue;
+        events.push({
+          date: ymd,
+          sort: one.datetype === "date" ? ymd + "T00" : start.toISOString(),
+          time: timeLabel(one, start, end),
+          title: cleanTitle(one.summary || ev.summary),
+          location: cleanLocation(one.location || ev.location),
+          closure: isClosure(plainText(one.summary || ev.summary)),
+        });
+      }
+    } catch (err) {
+      console.warn(`[townCalendar] Left out a town calendar entry that couldn't be read ("${plainText(ev && ev.summary).slice(0, 60)}": ${err.message}).`);
     }
   }
 

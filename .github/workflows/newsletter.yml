@@ -29,16 +29,23 @@ on:
 permissions:
   contents: read
 
+# One at a time (the button and the automatic Friday run could otherwise both make a draft).
+concurrency:
+  group: newsletter
+  cancel-in-progress: false
+
 jobs:
   draft:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
+      # Installs the packages; tried again after 30 seconds if a download fails.
+      - run: npm ci || (sleep 30 && npm ci)
       - name: Reuse resized photos from earlier builds
         uses: actions/cache@v4
         with:

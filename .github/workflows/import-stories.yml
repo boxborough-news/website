@@ -28,15 +28,19 @@ concurrency:
 jobs:
   import:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
+      # Installs the packages; tried again after 30 seconds if a download fails.
+      - run: npm ci || (sleep 30 && npm ci)
       - name: Tools for PDF flyers
         run: command -v pdftoppm || (sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils)
+        # Without it, only PDF flyers can't be imported (the Preview page says so); everything else still is.
+        continue-on-error: true
       - name: Import from the tracker sheet
         run: node scripts/import-from-sheet.js
         env:
@@ -49,12 +53,22 @@ jobs:
           git add -A src/articles src/announcements src/media src/_data/importReport.json
           if git diff --cached --quiet; then echo "changed=false" >> "$GITHUB_OUTPUT"; exit 0; fi
           git commit -m "Import stories from the tracker sheet"
-          git pull --rebase
-          git push
+          # Try again if an editor's save in Pages CMS lands at the same moment.
+          for i in 1 2 3; do
+            git pull --rebase && git push && break
+            git rebase --abort 2>/dev/null || true
+            if [ "$i" = 3 ]; then exit 1; fi
+            sleep $((i * 10))
+          done
           echo "changed=true" >> "$GITHUB_OUTPUT"
       # Changes saved by this job don't start the publish job by themselves, so start it here.
       - name: Update the website and the Preview page
         if: steps.save.outputs.changed == 'true'
-        run: gh workflow run publish.yml --ref main
+        run: |
+          for i in 1 2 3 4 5; do
+            gh workflow run publish.yml --ref main && exit 0
+            sleep $((i * 20))
+          done
+          exit 1
         env:
           GH_TOKEN: ${{ github.token }}

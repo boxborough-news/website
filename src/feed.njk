@@ -19,7 +19,7 @@ eleventyExcludeFromCollections: true
     <updated>{{ item.data.date | isoDate }}</updated>
     <id>{{ item.url | absolute }}</id>
     <summary>{{ item.data.teaser }}</summary>
-    <content type="html">{{ item.content | htmlToAbsoluteUrls(item.url | absolute) }}</content>
+    <content type="html">{{ item.content | feedHtml | htmlToAbsoluteUrls(item.url | absolute) }}</content>
   </entry>
   {%- endfor %}
 </feed>

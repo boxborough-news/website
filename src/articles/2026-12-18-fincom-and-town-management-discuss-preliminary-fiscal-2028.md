@@ -1,18 +1,14 @@
 ---
-title: "FinCom and Town Management Discuss Preliminary Fiscal 2028 Budget"
+title: FinCom and Town Management Discuss Preliminary Fiscal 2028 Budget
+section: news
 date: 2026-12-18
-section: "news"
-byline: ""
-summary: ""
-image: ""
-image_alt: ""
-image_caption: ""
-image_fit: "photo"
-image_credit: ""
+image: /media/some standards and logos/townhall2.jpg
+image_fit: photo
+image_focus: center
 top_story: false
 draft: false
-import_source: "doc:1QETaQCxW3WWhT_qDTEtPq-a9GK4yv7Yi"
-import_hash: "211d588712d94c4a"
+import_source: doc:1QETaQCxW3WWhT_qDTEtPq-a9GK4yv7Yi
+import_hash: 211d588712d94c4a
 ---
 At its meeting on December 15, the Finance Committee (FinCom) and the Town’s financial team (Town Administrator, Assistant Town Administrator and Finance Director) discussed the preliminary fiscal year 2028 budget and a range of issues that have a direct impact on the budget.
 

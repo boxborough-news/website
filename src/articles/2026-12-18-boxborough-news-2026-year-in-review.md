@@ -1,18 +1,14 @@
 ---
 title: "Boxborough News: 2026 Year in Review"
+section: features
 date: 2026-12-18
-section: "features"
-byline: ""
-summary: ""
-image: ""
-image_alt: ""
-image_caption: ""
-image_fit: "photo"
-image_credit: ""
+image: /media/some standards and logos/boxnewslogo.png
+image_fit: full
+image_focus: center
 top_story: false
 draft: false
-import_source: "doc:10nCziBnP4vXrxeVrSY2Ys0l_F3M5mbBCZCBaGohLPqE"
-import_hash: "c3d749453d8f15c1"
+import_source: doc:10nCziBnP4vXrxeVrSY2Ys0l_F3M5mbBCZCBaGohLPqE
+import_hash: c3d749453d8f15c1
 ---
 In 2026, Boxborough News published 345 stories across 46 editions. Our all-volunteer team watched and reported on more than 150 Boxborough board and committee meetings and wrote more than 110 feature stories about people, places, and events in our community.
 

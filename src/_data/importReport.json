@@ -1,14 +1,15 @@
 {
-  "ran_at": "2026-12-11T03:26:11.533Z",
-  "ran_at_text": "Thu., Dec. 10, 10:26 p.m.",
-  "issue": "2026-12-11",
+  "ran_at": "2026-12-18T18:06:05.538Z",
+  "ran_at_text": "Fri., Dec. 18, 1:06 p.m.",
+  "issue": "2026-12-18",
   "added": [
-    "Community Preservation Committee Holds Public Hearing and Approves Three Ongoing Projects for Funding",
-    "Agricultural Commission Votes to Authorize “Phase I ESA” for 276 Middle Road",
-    "Town Hosts Holiday Celebrations at Fire Station",
-    "Meet Boxborough’s New Human Services/Council on Aging Director",
-    "Planning Board Conducts Second Public Hearing for Fire Station",
-    "Board of Health Receives Update on State PFAS Testing in Flagg Hill Road Area"
+    "Ballot Vote Required for the Purchase of the Property at 276 Middle Road Scheduled for December 22",
+    "Boxborough News: 2026 Year in Review",
+    "Select Board Hears FY28 Budget Presentations, Declines to Vote on Town or FinCom Budget Guidelines",
+    "ABRHS Madrigals Singers To Perform at Sargent Memorial Library on December 22",
+    "Town Proposes New Position Entitled “Executive Assistant”",
+    "FinCom and Town Management Discuss Preliminary Fiscal 2028 Budget",
+    "FSBC Discusses December 21 Planning Board Hearing, Hears Design Updates"
   ],
   "updated": [],
   "unchanged": [],
@@ -16,8 +17,16 @@
   "already": [],
   "problems": [
     {
-      "title": "Community Preservation Committee Holds Public Hearing and Approves Three Ongoing Projects for Funding",
-      "message": "the photo cell says \"Town Hall\" but has no link, so the story came in without a photo. Choose one in Pages CMS (open the article, click Main photo and pick it from the photo library). Photos already on the site that may match: free-cash-oct16.jpg (used with \"Finance Committee Discusses Preliminary Five-Year Budget Forecast for Fiscal 2028\", Nov. 6, 2026); announcements/11-senate-candidate-forum-01.jpg (used with \"Middlesex and Worcester Senate District Candidate Forum\", Sept. 25, 2026); archive/2026/08-finance-committee-proposes-policy-to-prevent-deficit.jpg (used with \"Finance Committee Proposes Policy to Prevent Deficit Spending\", Aug. 6, 2026)."
+      "title": "Ballot Vote Required for the Purchase of the Property at 276 Middle Road Scheduled for December 22",
+      "message": "its Doc was used before, for \"Ballot Vote Required for the Purchase of the Property at 276 Middle Road Scheduled for December 22\" (Dec. 4, 2026), which has already come out. That story stays as it is, and this one was added as a new story for Dec. 18, 2026. If the change was meant as a correction to the earlier story, delete the new one in Pages CMS and correct the earlier story there instead."
+    },
+    {
+      "title": "Boxborough News: 2026 Year in Review",
+      "message": "the photo cell says \"box news logo\" but has no link, so the story came in without a photo. Choose one in Pages CMS (open the article, click Main photo and pick it from the photo library). Photos already on the site that may match: school-committee-highlights-sept-17-2026-kate-crosby-is.jpg (used with \"School Committee Highlights, Sept. 17, 2026: Kate Crosby is Retiring, But Her Legacy Continues\", Oct. 2, 2026); help-wanted.jpg (used with \"Help Wanted: Boxborough News Seeks Volunteers\", Sept. 11, 2026); archive/2026/01-new-year-resolutions-help-us-make-boxborough-news-better.jpg (used with \"New Year Resolutions: Help Us Make Boxborough News Better\", Jan. 8, 2026)."
+    },
+    {
+      "title": "FinCom and Town Management Discuss Preliminary Fiscal 2028 Budget",
+      "message": "the photo cell says \"town hall\" but has no link, so the story came in without a photo. Choose one in Pages CMS (open the article, click Main photo and pick it from the photo library). Photos already on the site that may match: free-cash-oct16.jpg (used with \"Finance Committee Discusses Preliminary Five-Year Budget Forecast for Fiscal 2028\", Nov. 6, 2026); announcements/11-senate-candidate-forum-01.jpg (used with \"Middlesex and Worcester Senate District Candidate Forum\", Sept. 25, 2026); archive/2026/08-finance-committee-proposes-policy-to-prevent-deficit.jpg (used with \"Finance Committee Proposes Policy to Prevent Deficit Spending\", Aug. 6, 2026)."
     }
   ]
 }

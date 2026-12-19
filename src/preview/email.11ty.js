@@ -27,11 +27,17 @@ export default class {
         },
       },
     };
-    const issue = makeIssue(preview);
+    // Until the issue has a story (e.g. on the weekend before), the email has only the town meetings
+    // and events, so the page says so plainly, in the banner and where the stories go.
+    const issue = makeIssue(preview, "next", { noStoriesNote: "No stories for this issue yet. They will appear here once they are scheduled." });
     const banner =
       `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;background:#fff4d6;color:#262b36;padding:12px 16px;text-align:center;border-bottom:1px solid #e3c873;">` +
-      `<strong>Preview</strong> of the email for ${formatDate(issue.issueDate, "weekday")}, including ${coming.length} scheduled item${coming.length === 1 ? "" : "s"}. ` +
-      `The real draft is made in Kit shortly after 6 a.m. that Friday. <a href="${data.siteUrl}/preview/" style="color:#1e2a4d;font-weight:bold;">All previews</a></div>`;
+      (issue.stories
+        ? `<strong>Preview</strong> of the email for ${formatDate(issue.issueDate, "weekday")}, including ${coming.length} scheduled item${coming.length === 1 ? "" : "s"}. ` +
+          `The real draft is made in Kit shortly after 6 a.m. that Friday. `
+        : `<strong>Preview</strong> of the email for ${formatDate(issue.issueDate, "weekday")}. <strong>No stories for this issue yet</strong>; they will appear as they are scheduled. ` +
+          `The real draft is made in Kit only once one of its stories is live. `) +
+      `<a href="${data.siteUrl}/preview/" style="color:#1e2a4d;font-weight:bold;">All previews</a></div>`;
     // Reloads by itself when a newer copy of the website is live, like the other preview pages.
     const base = new URL(data.siteUrl + "/").pathname;
     const refresh =

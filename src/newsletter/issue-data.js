@@ -2,9 +2,13 @@
 import { buildNewsletter } from "../../lib/newsletter.js";
 import { todayET, ymd, addDays, formatDate, formatRange, continued, agendasLink, imageRatio } from "../../lib/content.js";
 
-export function makeIssue(data, mode = "next") {
+// noStoriesNote: shown where the stories go while the issue has none yet (the preview page only).
+export function makeIssue(data, mode = "next", { noStoriesNote = "" } = {}) {
   const { collections, site, newsletter, townhall, siteUrl, townCalendar } = data;
   const abs = (u) => (u ? (/^https?:/.test(u) ? u : siteUrl + u) : "");
+  // The town goes after the place unless the place already names it, as on the website's event
+  // lists ("Sanctuary Cultural Arts Center, 82 Main St, Maynard, MA" + "Maynard" stays as it is).
+  const withTown = (place, town) => (town && !String(place || "").includes(town) ? [place, town].filter(Boolean).join(", ") : place || "");
   const toItem = (i) => ({
     title: i.data.title,
     url: abs(i.url),
@@ -15,7 +19,7 @@ export function makeIssue(data, mode = "next") {
     imageRatio: i.data.image ? imageRatio(i.data.image) : 0,
     event_date: i.data.start_date,
     event_time: i.data.time,
-    location: [i.data.location, i.data.town].filter(Boolean).join(", "),
+    location: withTown(i.data.location, i.data.town),
     type: i.data.type,
     organizer: i.data.organizer || "",
     start: ymd(i.data.start_date),
@@ -36,7 +40,7 @@ export function makeIssue(data, mode = "next") {
       r.runsThrough ? `${r.days ? r.days + " through" : "Runs through"} ${formatDate(r.runsThrough, "short")}` : !r.ongoing && r.end !== r.date ? `Through ${formatDate(r.end, "short")}` : "",
       r.time,
     ].filter(Boolean).join(" · "),
-    location: [r.location, r.town].filter(Boolean).join(", "),
+    location: withTown(r.location, r.town),
   });
   // "next": the coming Friday's email (the draft editors preview and send).
   // "latest": the most recent email already published, shown as a sample on the Subscribe page.
@@ -82,6 +86,7 @@ export function makeIssue(data, mode = "next") {
     newsletter.include_townhall && townhall.show && townhall.body && (!townhall.hide_after || ymd(townhall.hide_after) >= todayET());
 
   return buildNewsletter({
+    noStoriesNote,
     issueDate: week.end,
     lead: lead ? storyItem(lead) : null,
     news: news.map(storyItem),

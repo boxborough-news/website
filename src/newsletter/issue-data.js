@@ -1,6 +1,6 @@
 // Collects this week's stories and turns them into the newsletter.
 import { buildNewsletter } from "../../lib/newsletter.js";
-import { todayET, ymd, addDays, formatDate, formatRange, continued, agendasLink } from "../../lib/content.js";
+import { todayET, ymd, addDays, formatDate, formatRange, continued, agendasLink, imageRatio } from "../../lib/content.js";
 
 export function makeIssue(data, mode = "next") {
   const { collections, site, newsletter, townhall, siteUrl, townCalendar } = data;
@@ -12,6 +12,7 @@ export function makeIssue(data, mode = "next") {
     image: abs(i.data.shareImage),
     imageAlt: i.data.image_alt,
     imageFit: i.data.image_fit,
+    imageRatio: i.data.image ? imageRatio(i.data.image) : 0,
     event_date: i.data.start_date,
     event_time: i.data.time,
     location: [i.data.location, i.data.town].filter(Boolean).join(", "),

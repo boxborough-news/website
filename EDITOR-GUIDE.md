@@ -127,7 +127,7 @@ For a meeting that deserves a heads-up (a big vote, a public hearing), add a not
 
 ## The Friday email
 
-Shortly after 6 a.m. each Friday, the website turns the week's issue into an email (top story, News, Features, town meetings, events and new notices) and saves it as a **draft in Kit**. **Nothing is sent until an editor sends it.** (If only events or notices are live at 6 a.m., the draft waits until the first story goes live.)
+Shortly after 6 a.m. each Friday, the website turns the week's issue into an email (top story, News, Features, town meetings, events and new notices) and saves it as a **draft in Kit**. It has two photos: the top story's and that of the first Features story with a photo. **Nothing is sent until an editor sends it.** (If only events or notices are live at 6 a.m., the draft waits until the first story goes live.)
 
 To send it, log in to **Kit** (https://app.kit.com; ask Alex for the login), click **Broadcasts**, open the draft (titled like *Boxborough News – Dec. 18, 2026*), read it through, make any small edits and click **Send** (or schedule it). To see the email before Friday, use the email link on the Preview page.
 

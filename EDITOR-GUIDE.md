@@ -147,6 +147,7 @@ The QR code and address point to **boxboroughnews.org**, so **don't post the fly
 
 ## Other pages and settings
 
+- **Banner at the top of every page:** for a notice such as a publishing break, or (in red) an emergency like a cooling station during a heat wave. Tick **Show the banner**, write a sentence or two, choose the color and save. It stays up until you untick it and save again.
 - **Pages:** About Us, Contact and Outside the Box; edit them like articles. Tick **Show in the menu bar** to list a page in the top menu. A new page's address comes from its title and doesn't change later, so pick a title the website doesn't already use (News, Events, Archive, Subscribe, About Us …); otherwise the Preview page says so.
 - **Staff box**, **Events & Notices page text** and **Site settings** (contact email, social media, sign-up and submission links, footer links): change these rarely.
 

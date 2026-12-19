@@ -580,6 +580,34 @@ content:
         label: Details
         type: rich-text
 
+  # ------------------------------------------------ Banner at the top of every page
+  - name: banner
+    label: Banner at the top of every page
+    type: file
+    path: src/_data/banner.json
+    format: json
+    fields:
+      - name: show
+        label: Show the banner
+        type: boolean
+        description: "Tick to show the message below across the top of every page of the website. It stays up until someone unticks this and saves; nothing takes it down by itself. Like any change, it takes 5 to 10 minutes to appear or go away."
+      - name: message
+        label: Message
+        type: rich-text
+        description: "One or two short sentences, e.g. 'We're taking a holiday break. Our next issue comes out Friday, Jan. 8.' To add a link, select the words and click the link button."
+        options:
+          media: false
+      - name: style
+        label: Color
+        type: select
+        default: notice
+        options:
+          values:
+            - name: notice
+              label: Blue (general notice)
+            - name: urgent
+              label: Red (urgent, e.g. a cooling station during a heat wave)
+
   # ------------------------------------------------------- Town meetings note
   - name: townhall
     label: Town meetings note (optional)

@@ -1,0 +1,16 @@
+{#- The banner across the top of every page, for notices such as a publishing break or a
+    cooling station during a heat wave. Editors turn it on and off by hand in Pages CMS
+    ("Banner at the top of every page", src/_data/banner.json); nothing takes it down by itself. -#}
+{%- if banner and banner.show and ((banner.message or "") | plain | trim) %}
+{%- set urgent = banner.style == "urgent" %}
+<aside class="site-banner{% if urgent %} site-banner-urgent{% endif %}" aria-label="{{ 'Urgent notice' if urgent else 'Notice' }}" data-pagefind-ignore="all">
+  <div class="wrap site-banner-inner">
+    {%- if urgent %}
+    <svg class="site-banner-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2 2.3 20.3h19.4Z"/><path d="M12 9.6v5M12 17.6v.01"/></svg>
+    {%- else %}
+    <svg class="site-banner-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.6"/><path d="M12 11v6M12 7.4v.01"/></svg>
+    {%- endif %}
+    <div class="site-banner-text">{{ banner.message | markdown | safe }}</div>
+  </div>
+</aside>
+{%- endif -%}

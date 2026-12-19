@@ -14,7 +14,7 @@ A free-to-run website and weekly newsletter for Boxborough News.
 | `src/announcements/` | Events and community notices (shown at /events/ and /notices/) |
 | `src/past-announcements/YEAR/` | Events and notices that finished more than two months ago, filed by the year they ended; moved here monthly by `scripts/archive-old-articles.js` (addresses don't change) |
 | `src/pages/` | About, Contact, Outside the Box |
-| `src/_data/` | Site settings, town meetings note and calendar feed, newsletter settings, sections, old-site redirects (`redirects.json`) and old article links (`oldLinks.json`) |
+| `src/_data/` | Site settings, the banner at the top of every page (`banner.json`), town meetings note and calendar feed, newsletter settings, sections, old-site redirects (`redirects.json`) and old article links (`oldLinks.json`) |
 | `src/media/` | Photos and documents uploaded by editors; photos brought in by the tracker-sheet import are in `src/media/YEAR/MONTH/` |
 | `src/_includes/`, `src/*.njk` | Page templates |
 | `src/assets/` | Styles, fonts, icons |

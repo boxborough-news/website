@@ -27,6 +27,7 @@
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
+  {%- include "partials/site-banner.njk" %}
   <header class="masthead{% if not isHome %} masthead-compact{% endif %}">
     <div class="wrap brand">
       <a class="brand-link" href="/"{% if isHome %} aria-current="page"{% endif %}>

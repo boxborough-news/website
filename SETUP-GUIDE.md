@@ -31,7 +31,7 @@ Use a shared Boxborough News account (e.g. boxboroughnews@gmail.com) for every s
 
 1. Go to **https://app.pagescms.org** and choose **Sign in with GitHub** (use the shared GitHub account).
 2. When asked, **install the Pages CMS GitHub App** on the `boxboroughnews` organization. You can limit it to just the `website` repository.
-3. Open the **website** repository. You'll see Articles, Events & Notices, Town meetings note, Weekly email settings, Pages and Site settings. These are configured by the `.pages.yml` file, so there's nothing to set up.
+3. Open the **website** repository. You'll see Articles, Events & Notices, Banner at the top of every page, Town meetings note, Weekly email settings, Pages and Site settings. These are configured by the `.pages.yml` file, so there's nothing to set up.
 4. **Check the town meetings list.** The home page lists upcoming town meetings from the Town of Boxborough's own calendar feed (the same one behind the Google Calendar on the old site). It's already set up and refreshes twice a day. After the first publish, check that the **Town meetings** list appears on the home page and the Events page. If it doesn't, open **Actions → Publish website**, open the latest run, and look for a "Could not read the town calendar" message.
 5. **Invite each editor by email** from the repository's **Collaborators** screen in Pages CMS. Editors sign in with their email address and don't need a GitHub account. Send them `EDITOR-GUIDE.md`.
 

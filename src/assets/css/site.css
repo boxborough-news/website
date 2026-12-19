@@ -3,7 +3,9 @@
      navy  — the brand: masthead, nav, headlines, buttons
      red   — small editorial accents: section labels, kickers, date badges, meeting times
      lavender tint — background for the town-meetings panel and event details only
-     sky blue — the Subscribe button only */
+     sky blue — the Subscribe button only
+   The banner editors can turn on at the top of every page has two looks of its own: a pale
+   blue for general notices and red for urgent ones. */
 
 @font-face {
   font-family: "Newsreader";
@@ -120,6 +122,29 @@ a:hover { color: var(--red); text-decoration-thickness: 2px; }
   .nav-search { padding: 12px 4px 12px 10px !important; }
 }
 
+/* ---------- Banner at the top of every page ----------
+   Turned on by hand in Pages CMS ("Banner at the top of every page"), for notices such as a
+   publishing break, or (in red) an emergency. A short message sits centered; a longer one wraps
+   as a left-aligned block. */
+.site-banner { background: #e2f1fa; color: var(--navy); border-bottom: 1px solid #b4d7ea; font-family: var(--sans); font-size: 18px; line-height: 1.45; }
+.site-banner-inner { display: flex; justify-content: center; align-items: flex-start; gap: 12px; padding-top: 13px; padding-bottom: 13px; }
+.site-banner-icon { flex: none; width: 24px; height: 24px; margin-top: 1px; }
+.site-banner-text { min-width: 0; font-weight: 600; }
+.site-banner-text > * { margin: 0; font-size: inherit; line-height: inherit; font-weight: inherit; }
+.site-banner-text > * + * { margin-top: 6px; }
+.site-banner-text ul, .site-banner-text ol { padding-left: 22px; }
+.site-banner-text strong { font-weight: 800; }
+.site-banner-text img { display: none; }
+.site-banner a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.15em; }
+.site-banner a:hover { color: inherit; text-decoration-thickness: 2px; }
+.site-banner-urgent { background: var(--red); color: #ffffff; border-bottom-color: var(--red-dark); }
+.site-banner-urgent :focus-visible { outline-color: #ffffff; }
+@media (max-width: 640px) {
+  .site-banner { font-size: 17px; }
+  .site-banner-inner { justify-content: flex-start; gap: 10px; padding-top: 11px; padding-bottom: 11px; }
+  .site-banner-icon { width: 22px; height: 22px; }
+}
+
 main.wrap { padding-top: 28px; padding-bottom: 64px; min-height: 60vh; }
 
 /* ---------- Labels & shared bits ---------- */
@@ -159,8 +184,9 @@ main.wrap { padding-top: 28px; padding-bottom: 64px; min-height: 60vh; }
    rail) floats in the right one. News and Features cards are inline blocks one column wide, so
    the browser fits two in a row beside the rail and three in a row once the rail ends, however
    many stories there are. Earlier issues also tucks in beside the rail if the stories run out.
-   A small script in home-body.njk then widens a lone last card to fill its row and evens out
-   the heights in each row. Phones and tablets: one column, with This week after Features. */
+   A small script in home-body.njk then sizes the cards so no row has an empty place (thirds,
+   halves, a card two places wide with its photo beside its text, or one spanning the row) and
+   evens out the heights in each row. Phones and tablets: one column, with This week after Features. */
 .home-top { margin-bottom: 44px; }
 .home-news, .home-features { margin-top: 8px; margin-bottom: 18px; }
 .home-features { margin-top: 20px; padding-top: 4px; }
@@ -182,12 +208,11 @@ main.wrap { padding-top: 28px; padding-bottom: 64px; min-height: 60vh; }
   .story-flow > .story.span-2 { width: calc((100% - 96px) * 2 / 3 + 32px - 0.1px); }
   .story-flow > .story.span-3 { width: calc(100% - 32px - 0.1px); }
   .story-flow > .story.half { width: calc((100% - 64px) / 2 - 0.1px); }
-  /* A single photo story in a row of three: photo in the left half, text in the right half. */
-  .story-flow > .story.wide { width: calc(100% - 32px - 0.1px); }
-  .story-flow > .story.has-image.wide { display: inline-grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 32px; align-items: start; }
-  .story-flow > .story.has-image.wide .story-image { margin-bottom: 0; }
-  /* A half card alone in its row keeps the rest of the row empty, so the next group starts below. */
-  .story-flow > .story.half.alone { margin-right: calc((100% + 64px) / 2 - 0.2px); }
+  /* A story alone in a row of three spans it: its photo (see "Story grids" below) or, for a story
+     without one, its headline and date take the first column, and the text the other two. */
+  .story-flow > .story.no-image.span-3 .story-text { display: grid; grid-template-columns: calc((100% - 64px) / 3) minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; column-gap: 32px; }
+  .story-flow > .story.no-image.span-3 .story-text > * { grid-column: 1; }
+  .story-flow > .story.no-image.span-3 .story-teaser { grid-column: 2; grid-row: 1 / -1; }
 }
 @media (max-width: 980px) {
   .home-top { display: flex; flex-direction: column; }

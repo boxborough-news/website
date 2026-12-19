@@ -79,8 +79,9 @@
 {% include "partials/subscribe-box.njk" %}
 
 {#- Desktop finishing touches, done after the browser has laid out the page:
-    1. stories below the right-hand column are balanced into rows of three and pairs (halves), so no story is
-       left alone in a row; a story alone beside the right-hand column fills both places (picture beside text);
+    1. stories below the right-hand column are balanced into rows of three and pairs (halves), so no
+       row has an empty place; a story alone beside the right-hand column fills both places (picture
+       beside text), and a story alone in a row below it spans the row;
     2. stories in the same row get the same height, so the lines under them meet. #}
 <script>
 (function () {
@@ -99,35 +100,44 @@
   function arrange() {
     var flows = [].slice.call(top.querySelectorAll(".story-flow"));
     flows.forEach(function (f) {
-      [].forEach.call(f.children, function (c) { c.classList.remove("span-2", "span-3", "half", "alone", "wide"); c.style.minHeight = ""; });
+      [].forEach.call(f.children, function (c) { c.classList.remove("span-2", "span-3", "half"); c.style.minHeight = ""; });
     });
     if (getComputedStyle(rail).float === "none") return;
     flows.forEach(function (f) {
       var cards = [].slice.call(f.children);
       if (!cards.length) return;
-      // Stories with photos come first, then any without (the template orders them so); each
-      // group is laid out on its own rows, so a row never mixes the two.
-      var groups = [cards.filter(function (c) { return !c.classList.contains("no-image"); }),
-                    cards.filter(function (c) { return c.classList.contains("no-image"); })];
-      groups.forEach(function (g) {
-        if (!g.length) return;
-        // Beside the right-hand column there are two places in a row; below it, three. Stories
-        // below it are balanced so every card is a third or a half and none is left alone:
-        // 3 → 3, 2 → 2 halves, 4 → 2 + 2 halves, 5 → 3 + 2, 7 → 3 + 2 + 2.
-        var railEnd = rail.getBoundingClientRect().bottom + parseFloat(getComputedStyle(rail).marginBottom);
-        var below = g.filter(function (c) { return c.getBoundingClientRect().top >= railEnd - 1; });
-        var beside = g.filter(function (c) { return below.indexOf(c) < 0; });
-        // A story alone in its row beside the right-hand column fills both places.
+      var railEnd = rail.getBoundingClientRect().bottom + parseFloat(getComputedStyle(rail).marginBottom);
+      function below(list) { return list.filter(function (c) { return c.getBoundingClientRect().top >= railEnd - 1; }); }
+      // Stories with photos come first, then any without (the template orders them so).
+      var photos = cards.filter(function (c) { return !c.classList.contains("no-image"); });
+      var texts = cards.filter(function (c) { return c.classList.contains("no-image"); });
+      // Beside the right-hand column there are two places in a row: a story alone in its row
+      // there fills both.
+      [photos, texts].forEach(function (g) {
+        var b = below(g), beside = g.filter(function (c) { return b.indexOf(c) < 0; });
         if (beside.length % 2 === 1) beside[beside.length - 1].classList.add("span-2");
-        if (beside.length % 2 === 1) below = g.filter(function (c) { return c.getBoundingClientRect().top >= railEnd - 1; });
-        var n = below.length;
-        // A single photo story here spans the row, photo in the left half and text in the right;
-        // a single text-only story is a half card with the rest of its row left empty.
-        if (n === 1 && !below[0].classList.contains("no-image")) { below[0].classList.add("wide"); return; }
-        var halves = n === 1 ? 1 : n % 3 === 2 ? 2 : n % 3 === 1 ? 4 : 0;
-        below.slice(n - halves).forEach(function (c) { c.classList.add("half"); });
-        if (n === 1) below[0].classList.add("alone");
       });
+      // Below it there are three. Each group is balanced so every card is a third or a half:
+      // 3 → 3, 2 → 2 halves, 4 → 2 + 2 halves, 5 → 3 + 2, 7 → 3 + 2 + 2. A story alone in its
+      // row spans it, its photo (or, without one, its headline) in the first place and its
+      // text in the other two.
+      function fill(list) {
+        var n = list.length;
+        if (n === 1) { list[0].classList.add("span-3"); return; }
+        var halves = n % 3 === 2 ? 2 : n % 3 === 1 ? 4 : 0;
+        list.slice(n - halves).forEach(function (c) { c.classList.add("half"); });
+      }
+      var withPhoto = below(photos), without = below(texts);
+      // When both groups have one story more than fills rows of three (1, 4, 7 …), the last
+      // photo story and the first story without a photo share a row: two places for the photo
+      // story (photo beside text) and the third for the other, so their headlines line up and
+      // the rest come out in threes.
+      if (withPhoto.length % 3 === 1 && without.length % 3 === 1) {
+        withPhoto.pop().classList.add("span-2");
+        without.shift();
+      }
+      fill(withPhoto);
+      fill(without);
       rows(cards).forEach(function (r) {
         if (r.cards.length < 2) return;
         var h = Math.max.apply(null, r.cards.map(function (c) { return c.getBoundingClientRect().height; }));
